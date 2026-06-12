@@ -1,0 +1,97 @@
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { AuthProvider } from './context/AuthContext';
+import ProtectedRoute from './components/ProtectedRoute';
+import AdminRoute from './components/AdminRoute';
+
+// Layouts
+import PublicLayout from './layouts/PublicLayout';
+import PortalLayout from './layouts/PortalLayout';
+import AdminLayout from './layouts/AdminLayout';
+
+// Public Pages
+import HomePage from './pages/public/HomePage';
+import AboutPage from './pages/public/AboutPage';
+import ProgramsPage from './pages/public/ProgramsPage';
+import ProgramDetailPage from './pages/public/ProgramDetailPage';
+import AdmissionPage from './pages/public/AdmissionPage';
+import NewsPage from './pages/public/NewsPage';
+import ContactPage from './pages/public/ContactPage';
+import LoginPage from './pages/public/LoginPage';
+
+// Student Portal Pages
+import DashboardPage from './pages/portal/DashboardPage';
+import SchedulePage from './pages/portal/SchedulePage';
+import SubjectsPage from './pages/portal/SubjectsPage';
+import AnnouncementsPage from './pages/portal/AnnouncementsPage';
+import ProfilePage from './pages/portal/ProfilePage';
+
+// Admin Pages
+import AdminDashboardPage from './pages/portal/AdminDashboardPage';
+import AdminApplicationsPage from './pages/portal/AdminApplicationsPage';
+import AdminStudentsPage from './pages/portal/AdminStudentsPage';
+import AdminAnnouncementsPage from './pages/portal/AdminAnnouncementsPage';
+import AdminProgramsPage from './pages/portal/AdminProgramsPage';
+import AdminSubjectsPage from './pages/portal/AdminSubjectsPage';
+import AdminSchedulePage from './pages/portal/AdminSchedulePage';
+
+export default function App() {
+  return (
+    <AuthProvider>
+      <BrowserRouter>
+        <Routes>
+          {/* Public Routes */}
+          <Route element={<PublicLayout />}>
+            <Route path="/" element={<HomePage />} />
+            <Route path="/about" element={<AboutPage />} />
+            <Route path="/programs" element={<ProgramsPage />} />
+            <Route path="/programs/:id" element={<ProgramDetailPage />} />
+            <Route path="/admission" element={<AdmissionPage />} />
+            <Route path="/news" element={<NewsPage />} />
+            <Route path="/contact" element={<ContactPage />} />
+          </Route>
+
+          {/* Login (no layout) */}
+          <Route path="/login" element={<LoginPage />} />
+
+          {/* Protected Student Portal Routes */}
+          <Route
+            path="/portal"
+            element={
+              <ProtectedRoute>
+                <PortalLayout />
+              </ProtectedRoute>
+            }
+          >
+            <Route index element={<Navigate to="/portal/dashboard" replace />} />
+            <Route path="dashboard" element={<DashboardPage />} />
+            <Route path="schedule" element={<SchedulePage />} />
+            <Route path="subjects" element={<SubjectsPage />} />
+            <Route path="announcements" element={<AnnouncementsPage />} />
+            <Route path="profile" element={<ProfilePage />} />
+          </Route>
+
+          {/* Admin Routes — completely separate layout */}
+          <Route
+            path="/admin"
+            element={
+              <AdminRoute>
+                <AdminLayout />
+              </AdminRoute>
+            }
+          >
+            <Route index element={<AdminDashboardPage />} />
+            <Route path="applications" element={<AdminApplicationsPage />} />
+            <Route path="students" element={<AdminStudentsPage />} />
+            <Route path="announcements" element={<AdminAnnouncementsPage />} />
+            <Route path="programs" element={<AdminProgramsPage />} />
+            <Route path="subjects" element={<AdminSubjectsPage />} />
+            <Route path="schedule" element={<AdminSchedulePage />} />
+          </Route>
+
+          {/* Fallback */}
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+      </BrowserRouter>
+    </AuthProvider>
+  );
+}
