@@ -1,5 +1,6 @@
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
+import { ThemeProvider } from './context/ThemeContext';
 import ProtectedRoute from './components/ProtectedRoute';
 import AdminRoute from './components/AdminRoute';
 
@@ -17,6 +18,7 @@ import AdmissionPage from './pages/public/AdmissionPage';
 import NewsPage from './pages/public/NewsPage';
 import ContactPage from './pages/public/ContactPage';
 import LoginPage from './pages/public/LoginPage';
+import TeachersPage from './pages/public/TeachersPage';
 
 // Student Portal Pages
 import DashboardPage from './pages/portal/DashboardPage';
@@ -33,11 +35,13 @@ import AdminAnnouncementsPage from './pages/portal/AdminAnnouncementsPage';
 import AdminProgramsPage from './pages/portal/AdminProgramsPage';
 import AdminSubjectsPage from './pages/portal/AdminSubjectsPage';
 import AdminSchedulePage from './pages/portal/AdminSchedulePage';
+import AdminTeachersPage from './pages/portal/AdminTeachersPage';
 
 export default function App() {
   return (
-    <AuthProvider>
-      <BrowserRouter>
+    <ThemeProvider>
+      <AuthProvider>
+        <BrowserRouter>
         <Routes>
           {/* Public Routes */}
           <Route element={<PublicLayout />}>
@@ -48,6 +52,7 @@ export default function App() {
             <Route path="/admission" element={<AdmissionPage />} />
             <Route path="/news" element={<NewsPage />} />
             <Route path="/contact" element={<ContactPage />} />
+            <Route path="/teachers" element={<TeachersPage />} />
           </Route>
 
           {/* Login (no layout) */}
@@ -86,12 +91,14 @@ export default function App() {
             <Route path="programs" element={<AdminProgramsPage />} />
             <Route path="subjects" element={<AdminSubjectsPage />} />
             <Route path="schedule" element={<AdminSchedulePage />} />
+            <Route path="teachers" element={<AdminTeachersPage />} />
           </Route>
 
           {/* Fallback */}
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
-      </BrowserRouter>
-    </AuthProvider>
+        </BrowserRouter>
+      </AuthProvider>
+    </ThemeProvider>
   );
 }

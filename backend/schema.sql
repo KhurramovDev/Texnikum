@@ -47,6 +47,7 @@ CREATE TABLE IF NOT EXISTS applications (
     phone        VARCHAR(30)  NOT NULL,
     email        VARCHAR(255),
     program      VARCHAR(255) NOT NULL,
+    gender       VARCHAR(20),
     status       VARCHAR(20) DEFAULT 'PENDING' CHECK (status IN ('PENDING','REVIEWED','ACCEPTED','REJECTED')),
     submitted_at TIMESTAMP DEFAULT NOW()
 );
@@ -104,3 +105,31 @@ VALUES ('Administrator', 'admin@texnikum.uz',
         '$2a$10$slYQmyNdgTY18LLjOB1E9.e0Qzg.4KL2mBJFrXzJ0BvE4YIOQ7Pm2', -- "admin123"
         'ADMIN', '+998752340001')
 ON CONFLICT (email) DO NOTHING;
+
+-- Leaders table (rahbariyat)
+CREATE TABLE IF NOT EXISTS leaders (
+    id          BIGSERIAL PRIMARY KEY,
+    full_name   VARCHAR(255) NOT NULL,
+    role        VARCHAR(255),
+    phone       VARCHAR(30),
+    email       VARCHAR(255),
+    subject     VARCHAR(255),
+    bio         TEXT,
+    photo_url   VARCHAR(1000),
+    sort_order  INT DEFAULT 99
+);
+
+-- Teachers table (o'qituvchilar)
+CREATE TABLE IF NOT EXISTS teachers (
+    id          BIGSERIAL PRIMARY KEY,
+    full_name   VARCHAR(255) NOT NULL,
+    position    VARCHAR(255),
+    subject     VARCHAR(255),
+    experience  VARCHAR(50),
+    education   VARCHAR(100),
+    category    VARCHAR(100),
+    phone       VARCHAR(30),
+    email       VARCHAR(255),
+    bio         TEXT,
+    photo_url   VARCHAR(1000)
+);

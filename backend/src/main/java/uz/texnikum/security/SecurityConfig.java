@@ -50,6 +50,16 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.POST, "/api/admissions").permitAll()
                 .requestMatchers(HttpMethod.POST, "/api/files/upload").permitAll()
                 .requestMatchers(HttpMethod.GET,  "/uploads/**").permitAll()
+                // Leaders — GET public, mutate admin only
+                .requestMatchers(HttpMethod.GET,    "/api/leaders/**").permitAll()
+                .requestMatchers(HttpMethod.POST,   "/api/leaders/**").hasRole("ADMIN")
+                .requestMatchers(HttpMethod.PUT,    "/api/leaders/**").hasRole("ADMIN")
+                .requestMatchers(HttpMethod.DELETE, "/api/leaders/**").hasRole("ADMIN")
+                // Teachers — GET public, mutate admin only
+                .requestMatchers(HttpMethod.GET,    "/api/teachers/**").permitAll()
+                .requestMatchers(HttpMethod.POST,   "/api/teachers/**").hasRole("ADMIN")
+                .requestMatchers(HttpMethod.PUT,    "/api/teachers/**").hasRole("ADMIN")
+                .requestMatchers(HttpMethod.DELETE, "/api/teachers/**").hasRole("ADMIN")
                 // Admin only
                 .requestMatchers("/api/admin/**").hasRole("ADMIN")
                 .requestMatchers(HttpMethod.POST,   "/api/programs/**").hasRole("ADMIN")

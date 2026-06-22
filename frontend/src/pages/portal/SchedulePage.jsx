@@ -1,128 +1,195 @@
-import { Calendar } from 'lucide-react';
+import { useState, useEffect } from 'react';
+import { Calendar, Clock, MapPin, User, Download, Printer, ChevronLeft, Info, FileText, School } from 'lucide-react';
+import api from '../../api/client';
+import { mediaUrl } from '../../lib/url';
 
-const days = ['Dushanba', 'Seshanba', 'Chorshanba', 'Payshanba', 'Juma'];
-const timeSlots = ['08:00 – 09:30', '09:45 – 11:15', '11:30 – 13:00', '13:45 – 15:15', '15:30 – 17:00'];
+const days = ['Dushanba', 'Seshanba', 'Chorshanba', 'Payshanba', 'Juma', 'Shanba'];
 
-const schedule = {
-  'Dushanba': {
-    '08:00 – 09:30': { subject: 'Matematika', room: '205', teacher: 'Rahimov A.R.' },
-    '09:45 – 11:15': { subject: 'Python dasturlash', room: '101-lab', teacher: 'Toshqo\'lov B.S.' },
-    '13:45 – 15:15': { subject: 'Fizika', room: '204', teacher: 'Qodirov N.X.' },
-  },
-  'Seshanba': {
-    '08:00 – 09:30': { subject: 'Ingliz tili', room: '310', teacher: 'Yusupova M.I.' },
-    '09:45 – 11:15': { subject: 'Ma\'lumotlar bazasi', room: '102-lab', teacher: 'Ergashev S.T.' },
-    '11:30 – 13:00': { subject: 'Algoritmlar', room: '205', teacher: 'Karimov J.B.' },
-  },
-  'Chorshanba': {
-    '08:00 – 09:30': { subject: 'Matematika', room: '205', teacher: 'Rahimov A.R.' },
-    '11:30 – 13:00': { subject: 'Web texnologiyalari', room: '101-lab', teacher: 'Toshqo\'lov B.S.' },
-    '15:30 – 17:00': { subject: 'Jismoniy tarbiya', room: 'Sport zali', teacher: 'Mahmudov O.A.' },
-  },
-  'Payshanba': {
-    '09:45 – 11:15': { subject: 'Ingliz tili', room: '310', teacher: 'Yusupova M.I.' },
-    '11:30 – 13:00': { subject: 'Python dasturlash', room: '101-lab', teacher: 'Toshqo\'lov B.S.' },
-    '13:45 – 15:15': { subject: 'Tarmoq asoslari', room: '103-lab', teacher: 'Xoliqov M.R.' },
-  },
-  'Juma': {
-    '08:00 – 09:30': { subject: 'Ma\'lumotlar bazasi', room: '102-lab', teacher: 'Ergashev S.T.' },
-    '09:45 – 11:15': { subject: 'Algoritmlar', room: '205', teacher: 'Karimov J.B.' },
-  },
-};
-
-const subjectColors = {
-  'Matematika': 'bg-blue-50 border-blue-200 text-blue-800',
-  'Python dasturlash': 'bg-green-50 border-green-200 text-green-800',
-  'Ingliz tili': 'bg-purple-50 border-purple-200 text-purple-800',
-  'Fizika': 'bg-orange-50 border-orange-200 text-orange-800',
-  "Ma'lumotlar bazasi": 'bg-red-50 border-red-200 text-red-800',
-  'Algoritmlar': 'bg-yellow-50 border-yellow-200 text-yellow-800',
-  'Web texnologiyalari': 'bg-teal-50 border-teal-200 text-teal-800',
-  'Jismoniy tarbiya': 'bg-pink-50 border-pink-200 text-pink-800',
-  'Tarmoq asoslari': 'bg-indigo-50 border-indigo-200 text-indigo-800',
-};
-
-const today = ['Dushanba', 'Seshanba', 'Chorshanba', 'Payshanba', 'Juma', 'Shanba', 'Yakshanba'][
-  (new Date().getDay() + 6) % 7
+const subjectColors = [
+  'border-l-blue-500 bg-blue-50/60 dark:bg-blue-950/20 text-blue-900 dark:text-blue-100',
+  'border-l-green-500 bg-green-50/60 dark:bg-green-950/20 text-green-900 dark:text-green-100',
+  'border-l-purple-500 bg-purple-50/60 dark:bg-purple-950/20 text-purple-900 dark:text-purple-100',
+  'border-l-orange-500 bg-orange-50/60 dark:bg-orange-950/20 text-orange-900 dark:text-orange-100',
+  'border-l-red-500 bg-red-50/60 dark:bg-red-950/20 text-red-900 dark:text-red-100',
+  'border-l-yellow-500 bg-yellow-50/60 dark:bg-yellow-950/20 text-yellow-900 dark:text-yellow-100',
+  'border-l-teal-500 bg-teal-50/60 dark:bg-teal-950/20 text-teal-900 dark:text-teal-100',
+  'border-l-indigo-500 bg-indigo-50/60 dark:bg-indigo-950/20 text-indigo-900 dark:text-indigo-100',
 ];
 
-export default function SchedulePage() {
-  return (
-    <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold text-gray-800 flex items-center gap-2 mb-1">
-          <Calendar size={24} className="text-primary-900" /> Dars jadvali
-        </h1>
-        <p className="text-gray-500 text-sm">2023–2024 o'quv yili, 2-semestr</p>
-      </div>
+const todayIndex = (new Date().getDay() + 6) % 7;
+const todayName = ['Dushanba', 'Seshanba', 'Chorshanba', 'Payshanba', 'Juma', 'Shanba', 'Yakshanba'][todayIndex];
 
-      {/* Desktop table */}
-      <div className="card overflow-hidden hidden md:block">
-        <div className="overflow-x-auto">
-          <table className="w-full border-collapse">
-            <thead>
-              <tr className="bg-gray-50 border-b border-gray-100">
-                <th className="text-left p-4 text-xs font-semibold text-gray-500 uppercase tracking-wider w-36">Vaqt</th>
-                {days.map(day => (
-                  <th key={day} className={`text-left p-4 text-xs font-semibold uppercase tracking-wider ${day === today ? 'text-primary-900 bg-primary-50' : 'text-gray-500'}`}>
-                    {day} {day === today && <span className="ml-1 text-xs normal-case font-normal text-primary-500">(Bugun)</span>}
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {timeSlots.map((slot, i) => (
-                <tr key={slot} className={`border-b border-gray-50 ${i % 2 === 0 ? '' : 'bg-gray-50/30'}`}>
-                  <td className="p-3 text-xs font-mono text-gray-400 align-top pt-4">{slot}</td>
-                  {days.map(day => {
-                    const lesson = schedule[day]?.[slot];
-                    return (
-                      <td key={day} className={`p-2 align-top ${day === today ? 'bg-primary-50/30' : ''}`}>
-                        {lesson ? (
-                          <div className={`rounded-lg border p-2.5 text-xs ${subjectColors[lesson.subject] || 'bg-gray-50 border-gray-200 text-gray-700'}`}>
-                            <p className="font-semibold">{lesson.subject}</p>
-                            <p className="opacity-70 mt-0.5">{lesson.teacher}</p>
-                            <p className="opacity-60 mt-0.5">🚪 {lesson.room}-xona</p>
-                          </div>
-                        ) : (
-                          <div className="h-8" />
-                        )}
-                      </td>
-                    );
-                  })}
-                </tr>
-              ))}
-            </tbody>
-          </table>
+export default function SchedulePage() {
+  const [schedules, setSchedules] = useState([]);
+  const [scheduleFile, setScheduleFile] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [activeTab, setActiveTab] = useState(todayName === 'Yakshanba' ? 'Dushanba' : todayName);
+
+  useEffect(() => {
+    setLoading(true);
+    Promise.all([
+      api.get('/portal/schedule'),
+      api.get('/portal/schedule-file')
+    ]).then(([schRes, fileRes]) => {
+      setSchedules(schRes.data);
+      setScheduleFile(fileRes.data);
+    }).catch(console.error)
+      .finally(() => setLoading(false));
+  }, []);
+
+  // Group schedules by dayOfWeek
+  const scheduleByDay = schedules.reduce((acc, s) => {
+    const day = s.dayOfWeek || 'Dushanba';
+    if (!acc[day]) acc[day] = [];
+    acc[day].push(s);
+    return acc;
+  }, {});
+
+  // Sort lessons within each day by start time
+  days.forEach(d => {
+    if (scheduleByDay[d]) {
+      scheduleByDay[d].sort((a, b) => a.timeStart.localeCompare(b.timeStart));
+    }
+  });
+
+  const handlePrint = () => {
+    window.print();
+  };
+
+  const handleDownloadFile = () => {
+    if (!scheduleFile?.fileUrl) return alert("Jadval fayli yuklanmagan");
+    const fullUrl = mediaUrl(scheduleFile.fileUrl);
+    window.open(fullUrl, '_blank');
+  };
+
+
+  return (
+    <div className="space-y-8 animate-in fade-in duration-500">
+      {/* Page Header */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h1 className="text-3xl font-extrabold text-primary-900 dark:text-white flex items-center gap-3">
+            <Calendar size={32} className="text-accent" /> Dars jadvali
+          </h1>
+          <p className="text-gray-500 dark:text-slate-400 text-sm mt-1 font-medium">
+            2025–2026 o'quv yili • <span className="text-accent-dark">Kuzgi semestr</span>
+          </p>
+        </div>
+        <div className="flex gap-2">
+          <button
+            onClick={handlePrint}
+            className="flex items-center gap-2 px-5 py-2.5 bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-xl text-xs font-bold text-gray-600 dark:text-slate-200 hover:bg-gray-50 dark:hover:bg-slate-700 transition-all shadow-sm"
+          >
+            <Printer size={16} /> Chop etish
+          </button>
+          {scheduleFile && (
+            <button
+              onClick={handleDownloadFile}
+              className="flex items-center gap-2 px-5 py-2.5 bg-primary-900 dark:bg-amber-400 dark:text-slate-900 text-white rounded-xl text-xs font-bold hover:bg-primary-800 dark:hover:bg-amber-300 transition-all shadow-lg"
+            >
+              <Download size={16} /> Jadval faylini yuklash
+            </button>
+          )}
         </div>
       </div>
 
-      {/* Mobile: per-day cards */}
-      <div className="md:hidden space-y-4">
-        {days.map(day => (
-          <div key={day} className={`card overflow-hidden ${day === today ? 'ring-2 ring-primary-900' : ''}`}>
-            <div className={`px-4 py-2.5 ${day === today ? 'bg-primary-900 text-white' : 'bg-gray-50 text-gray-700'}`}>
-              <span className="font-semibold text-sm">{day}</span>
-              {day === today && <span className="ml-2 text-xs text-blue-200">Bugun</span>}
+      {/* Weekday Tabs */}
+      <div className="flex gap-2 overflow-x-auto pb-2 no-scrollbar border-b border-gray-200 dark:border-slate-800">
+        {days.map(day => {
+          const count = scheduleByDay[day]?.length || 0;
+          return (
+            <button
+              key={day}
+              onClick={() => setActiveTab(day)}
+              className={`px-6 py-3 rounded-2xl text-xs font-bold whitespace-nowrap transition-all flex items-center gap-2 ${
+                activeTab === day
+                  ? 'bg-accent text-white shadow-lg shadow-accent/20'
+                  : 'bg-white dark:bg-slate-800 text-gray-500 dark:text-slate-400 border border-gray-100 dark:border-slate-700'
+              }`}
+            >
+              {day}
+              {count > 0 && (
+                <span className={`px-2 py-0.5 rounded-full text-[10px] ${activeTab === day ? 'bg-white text-accent-dark' : 'bg-gray-100 dark:bg-slate-700 text-gray-600'}`}>
+                  {count}
+                </span>
+              )}
+            </button>
+          );
+        })}
+      </div>
+
+      {/* Main Timetable Content */}
+      {loading ? (
+        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {[1, 2, 3].map(i => (
+            <div key={i} className="animate-pulse bg-white dark:bg-slate-800 h-44 rounded-3xl" />
+          ))}
+        </div>
+      ) : (
+        <div className="space-y-6">
+          {/* Active day's schedule list */}
+          {(!scheduleByDay[activeTab] || scheduleByDay[activeTab].length === 0) ? (
+            <div className="bg-white dark:bg-slate-900 rounded-[2rem] p-16 text-center border-2 border-dashed border-gray-200 dark:border-slate-800">
+              <div className="w-16 h-16 bg-gray-50 dark:bg-slate-800 rounded-full flex items-center justify-center mx-auto mb-4">
+                <Calendar size={32} className="text-gray-300 dark:text-slate-600" />
+              </div>
+              <p className="text-gray-500 dark:text-slate-400 font-bold">{activeTab} kuni darslar mavjud emas</p>
+              <p className="text-xs text-gray-400 dark:text-slate-500 mt-1">Dam oling yoki mustaqil tayyorlaning</p>
             </div>
-            <div className="p-3 space-y-2">
-              {timeSlots.map(slot => {
-                const lesson = schedule[day]?.[slot];
-                if (!lesson) return null;
+          ) : (
+            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {scheduleByDay[activeTab].map((lesson, idx) => {
+                const colorClass = subjectColors[idx % subjectColors.length];
                 return (
-                  <div key={slot} className={`rounded-lg border p-3 text-xs ${subjectColors[lesson.subject] || 'bg-gray-50 border-gray-200'}`}>
-                    <div className="font-mono text-gray-500 mb-1">{slot}</div>
-                    <div className="font-semibold">{lesson.subject}</div>
-                    <div className="opacity-70 mt-0.5">{lesson.teacher} · {lesson.room}-xona</div>
+                  <div
+                    key={lesson.id}
+                    className={`rounded-3xl border-l-8 p-6 shadow-sm hover:shadow-md transition-all flex flex-col justify-between ${colorClass}`}
+                  >
+                    <div className="space-y-3">
+                      <div className="flex justify-between items-center">
+                        <span className="flex items-center gap-1.5 text-xs font-bold">
+                          <Clock size={14} className="opacity-70" /> {lesson.timeStart} – {lesson.timeEnd}
+                        </span>
+                        <span className="text-[10px] font-black uppercase tracking-wider opacity-60">
+                          {lesson.classroom ? `${lesson.classroom}-xona` : "Xona aniqlanmagan"}
+                        </span>
+                      </div>
+                      
+                      <h4 className="font-extrabold text-lg leading-tight mb-2">
+                        {lesson.subject?.name || "Noma'lum fan"}
+                      </h4>
+                    </div>
+
+                    <div className="mt-4 pt-4 border-t border-black/5 dark:border-white/5 flex items-center gap-2">
+                      <div className="w-8 h-8 rounded-full bg-white/50 dark:bg-black/20 flex items-center justify-center">
+                        <User size={14} className="opacity-70" />
+                      </div>
+                      <div>
+                        <p className="text-[9px] font-bold opacity-60 uppercase">O'qituvchi</p>
+                        <p className="text-xs font-bold leading-tight">
+                          {lesson.teacher || lesson.subject?.teacher || "Tayinlanmagan"}
+                        </p>
+                      </div>
+                    </div>
                   </div>
                 );
               })}
-              {!Object.values(schedule[day] || {}).length && (
-                <p className="text-gray-400 text-xs py-2 text-center">Darslar yo'q</p>
-              )}
             </div>
-          </div>
-        ))}
+          )}
+        </div>
+      )}
+
+      {/* Info Card */}
+      <div className="bg-blue-50 dark:bg-slate-900/60 rounded-[2rem] p-8 border border-blue-100 dark:border-slate-800 flex flex-col md:flex-row items-center gap-6">
+        <div className="w-14 h-14 rounded-2xl bg-white dark:bg-slate-800 shadow-sm flex items-center justify-center text-primary-900 dark:text-amber-400 flex-shrink-0">
+          <Info size={28} />
+        </div>
+        <div>
+          <h4 className="font-bold text-primary-900 dark:text-white text-base">Diqqat, darslar o'zgarishi mumkin!</h4>
+          <p className="text-sm text-primary-700/80 dark:text-slate-400 leading-relaxed mt-1">
+            Dars jadvalidagi o'zgarishlar va yakuniy semestr e'lonlari haqida dekanat yoki guruh sardori orqali qo'shimcha ma'lumot olishingiz mumkin.
+          </p>
+        </div>
       </div>
     </div>
   );

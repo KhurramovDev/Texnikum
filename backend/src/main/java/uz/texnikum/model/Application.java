@@ -35,6 +35,8 @@ public class Application {
 
     private String school;
 
+    private String gender;
+
     private String attestatUrl;
 
     private String fatherPassportUrl;

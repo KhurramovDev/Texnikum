@@ -1,4 +1,5 @@
 C:\Users\user\Desktop\3-son\backend\src\main\java\uz\texnikum\repository\AnnouncementRepository.java
+C:\Users\user\Desktop\3-son\backend\src\main\java\uz\texnikum\repository\GroupScheduleFileRepository.java
 C:\Users\user\Desktop\3-son\backend\src\main\java\uz\texnikum\repository\UserRepository.java
 C:\Users\user\Desktop\3-son\backend\src\main\java\uz\texnikum\controller\FileUploadController.java
 C:\Users\user\Desktop\3-son\backend\src\main\java\uz\texnikum\repository\ProgramRepository.java
@@ -11,6 +12,7 @@ C:\Users\user\Desktop\3-son\backend\src\main\java\uz\texnikum\model\Announcement
 C:\Users\user\Desktop\3-son\backend\src\main\java\uz\texnikum\repository\ApplicationRepository.java
 C:\Users\user\Desktop\3-son\backend\src\main\java\uz\texnikum\repository\GradeRepository.java
 C:\Users\user\Desktop\3-son\backend\src\main\java\uz\texnikum\model\Subject.java
+C:\Users\user\Desktop\3-son\backend\src\main\java\uz\texnikum\model\GroupScheduleFile.java
 C:\Users\user\Desktop\3-son\backend\src\main\java\uz\texnikum\model\Program.java
 C:\Users\user\Desktop\3-son\backend\src\main\java\uz\texnikum\controller\AdminController.java
 C:\Users\user\Desktop\3-son\backend\src\main\java\uz\texnikum\config\WebMvcConfig.java

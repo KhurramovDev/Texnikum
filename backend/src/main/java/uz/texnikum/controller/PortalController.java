@@ -3,14 +3,12 @@ package uz.texnikum.controller;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.http.ResponseEntity;
 import uz.texnikum.model.Grade;
 import uz.texnikum.model.Schedule;
 import uz.texnikum.model.Student;
 import uz.texnikum.model.User;
-import uz.texnikum.repository.GradeRepository;
-import uz.texnikum.repository.ScheduleRepository;
-import uz.texnikum.repository.StudentRepository;
-import uz.texnikum.repository.UserRepository;
+import uz.texnikum.repository.*;
 
 import java.util.List;
 import java.util.Map;
@@ -24,6 +22,7 @@ public class PortalController {
     private final StudentRepository studentRepository;
     private final GradeRepository gradeRepository;
     private final ScheduleRepository scheduleRepository;
+    private final GroupScheduleFileRepository groupScheduleFileRepository;
 
     private Student getStudent(Authentication auth) {
         String email = auth.getName();
@@ -57,6 +56,13 @@ public class PortalController {
     @GetMapping("/schedule")
     public List<Schedule> getSchedule(Authentication auth) {
         Student student = getStudent(auth);
-        return scheduleRepository.findByStudentId(student.getId());
+        return scheduleRepository.findByStudentIdOrGroupName(student.getId(), student.getGroupName());
+    }
+
+    @GetMapping("/schedule-file")
+    public ResponseEntity<?> getScheduleFile(Authentication auth) {
+        Student student = getStudent(auth);
+        return ResponseEntity.ok(groupScheduleFileRepository.findByGroupName(student.getGroupName())
+                .orElse(null));
     }
 }

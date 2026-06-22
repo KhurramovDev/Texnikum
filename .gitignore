@@ -1,0 +1,31 @@
+# ── IDE ───────────────────────────────────────────────────────────────
+.idea/
+.vscode/
+*.iml
+
+# ── OS ────────────────────────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+
+# ── Secrets & Environment ─────────────────────────────────────────────
+.env
+.env.*
+!.env.docker          # template (no real secrets) — OK to commit
+
+# ── Backend Build ─────────────────────────────────────────────────────
+backend/target/
+backend/*.log
+
+# ── Frontend Build ────────────────────────────────────────────────────
+frontend/node_modules/
+frontend/dist/
+frontend/*.log
+frontend/lint_errors.txt
+
+# ── Uploads (user files — not for git) ───────────────────────────────
+uploads/
+!uploads/.gitkeep
+
+# ── Misc ─────────────────────────────────────────────────────────────
+*.log
+caches/

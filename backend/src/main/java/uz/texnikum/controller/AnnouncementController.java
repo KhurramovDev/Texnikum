@@ -26,6 +26,12 @@ public class AnnouncementController {
         return announcementRepository.findAllByOrderByPublishedAtDesc();
     }
 
+    // Admin — get all announcements
+    @GetMapping("/api/admin/announcements")
+    public List<Announcement> getAllForAdmin() {
+        return announcementRepository.findAllByOrderByPublishedAtDesc();
+    }
+
     // Admin — create
     @PostMapping("/api/admin/announcements")
     public Announcement create(@RequestBody Announcement announcement) {

@@ -1,10 +1,19 @@
 /** @type {import('tailwindcss').Config} */
 export default {
+  darkMode: 'class',
   content: [
     "./index.html",
     "./src/**/*.{js,ts,jsx,tsx}",
   ],
   theme: {
+    screens: {
+      'xs':  '375px',
+      'sm':  '640px',
+      'md':  '768px',
+      'lg':  '1024px',
+      'xl':  '1280px',
+      '2xl': '1536px',
+    },
     extend: {
       colors: {
         primary: {
@@ -20,6 +29,11 @@ export default {
           800: '#0e2a74',
           900: '#1e3a5f',
         },
+        accent: {
+          light: '#fbbf24',
+          DEFAULT: '#f59e0b',
+          dark: '#b45309',
+        },
         gray: {
           50:  '#f8fafc',
           100: '#f0f4f8',
@@ -32,6 +46,14 @@ export default {
           800: '#1e293b',
           900: '#0f172a',
         },
+      },
+      maxWidth: {
+        'screen-xs':  '375px',
+        'screen-sm':  '640px',
+        'screen-md':  '768px',
+        'screen-lg':  '1024px',
+        'screen-xl':  '1280px',
+        'screen-2xl': '1536px',
       },
       fontFamily: {
         sans: ['Inter', 'system-ui', 'sans-serif'],

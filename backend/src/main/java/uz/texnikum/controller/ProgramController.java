@@ -40,6 +40,8 @@ public class ProgramController {
             p.setDuration(updated.getDuration());
             p.setSubjects(updated.getSubjects());
             p.setCareerOpportunities(updated.getCareerOpportunities());
+            if (updated.getIcon() != null) p.setIcon(updated.getIcon());
+            if (updated.getStudentCount() != null) p.setStudentCount(updated.getStudentCount());
             return ResponseEntity.ok(programRepository.save(p));
         }).orElse(ResponseEntity.notFound().build());
     }

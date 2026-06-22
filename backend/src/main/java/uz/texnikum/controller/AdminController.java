@@ -21,6 +21,7 @@ public class AdminController {
     private final ProgramRepository programRepository;
     private final SubjectRepository subjectRepository;
     private final ScheduleRepository scheduleRepository;
+    private final GroupScheduleFileRepository groupScheduleFileRepository;
 
     // ─── Metrics ─────────────────────────────────────────────
     @GetMapping("/metrics")
@@ -171,6 +172,34 @@ public class AdminController {
     public ResponseEntity<Void> deleteSchedule(@PathVariable Long id) {
         if (!scheduleRepository.existsById(id)) return ResponseEntity.notFound().build();
         scheduleRepository.deleteById(id);
+        return ResponseEntity.noContent().build();
+    }
+
+    // ─── Group Schedule Files ──────────────────────────────────
+    @GetMapping("/group-schedules")
+    public List<GroupScheduleFile> getGroupSchedules() {
+        return groupScheduleFileRepository.findAll();
+    }
+
+    @PostMapping("/group-schedules")
+    public ResponseEntity<?> saveGroupSchedule(@RequestBody Map<String, String> body) {
+        String groupName = body.get("groupName");
+        String fileUrl = body.get("fileUrl");
+        if (groupName == null || fileUrl == null) {
+            return ResponseEntity.badRequest().body(Map.of("message", "groupName va fileUrl talab qilinadi"));
+        }
+        
+        GroupScheduleFile file = groupScheduleFileRepository.findByGroupName(groupName)
+                .orElse(new GroupScheduleFile());
+        file.setGroupName(groupName);
+        file.setFileUrl(fileUrl);
+        return ResponseEntity.ok(groupScheduleFileRepository.save(file));
+    }
+
+    @DeleteMapping("/group-schedules/{id}")
+    public ResponseEntity<Void> deleteGroupSchedule(@PathVariable Long id) {
+        if (!groupScheduleFileRepository.existsById(id)) return ResponseEntity.notFound().build();
+        groupScheduleFileRepository.deleteById(id);
         return ResponseEntity.noContent().build();
     }
 }

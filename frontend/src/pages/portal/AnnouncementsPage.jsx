@@ -1,7 +1,8 @@
 import { useState, useEffect } from 'react';
-import { Bell, AlertCircle, Info, CheckCircle, Plus, ImageIcon } from 'lucide-react';
+import { Bell, AlertCircle, Info, CheckCircle, Plus, ImageIcon, X } from 'lucide-react';
 import api from '../../api/client';
 import { useAuth } from '../../context/AuthContext';
+import Carousel from '../../components/Carousel';
 
 export default function AnnouncementsPage() {
   const { user } = useAuth();
@@ -13,6 +14,7 @@ export default function AnnouncementsPage() {
   const [formData, setFormData] = useState({
     title: '', body: '', category: 'Yangiliklar', imageUrl: '', isPublic: true
   });
+  const [imageUrls, setImageUrls] = useState(['', '', '']);
   const [submitting, setSubmitting] = useState(false);
 
   const fetchAnnouncements = () => {
@@ -30,8 +32,11 @@ export default function AnnouncementsPage() {
     e.preventDefault();
     setSubmitting(true);
     try {
-      await api.post('/admin/announcements', formData);
+      const filteredUrls = imageUrls.map(url => url.trim()).filter(Boolean);
+      const payload = { ...formData, imageUrl: filteredUrls.join(',') };
+      await api.post('/admin/announcements', payload);
       setFormData({ title: '', body: '', category: 'Yangiliklar', imageUrl: '', isPublic: true });
+      setImageUrls(['', '', '']);
       setShowForm(false);
       fetchAnnouncements();
     } catch (err) {
@@ -85,33 +90,63 @@ export default function AnnouncementsPage() {
             />
           </div>
 
-          <div className="grid md:grid-cols-2 gap-4">
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Rasm URL</label>
-              <div className="relative">
-                <input 
-                  type="text" placeholder="https://..."
-                  className="input-field pl-9" 
-                  value={formData.imageUrl} 
-                  onChange={e => setFormData({...formData, imageUrl: e.target.value})} 
-                />
-                <ImageIcon size={16} className="absolute left-3 top-3 text-gray-400" />
-              </div>
+          <div className="space-y-3">
+            <label className="block text-sm font-medium text-gray-700 mb-1">Rasm URL-lari (Maksimum 3 ta)</label>
+            <div className="grid md:grid-cols-3 gap-4">
+              {imageUrls.map((url, idx) => (
+                <div key={idx} className="space-y-2">
+                  <div className="relative flex gap-2 items-center">
+                    <div className="relative flex-1">
+                      <input 
+                        type="text" 
+                        placeholder={`Rasm ${idx + 1} URL (https://...)`}
+                        className="input-field pl-9" 
+                        value={url} 
+                        onChange={e => {
+                          const newUrls = [...imageUrls];
+                          newUrls[idx] = e.target.value;
+                          setImageUrls(newUrls);
+                        }} 
+                      />
+                      <ImageIcon size={16} className="absolute left-3 top-3.5 text-gray-400" />
+                    </div>
+                    {url && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const newUrls = [...imageUrls];
+                          newUrls[idx] = '';
+                          setImageUrls(newUrls);
+                        }}
+                        className="p-3 bg-red-50 hover:bg-red-100 text-red-500 rounded-xl transition-all"
+                      >
+                        <X size={14} />
+                      </button>
+                    )}
+                  </div>
+                  {url && (
+                    <div className="relative rounded-lg overflow-hidden border h-24">
+                      <img src={url} alt={`Preview ${idx + 1}`} className="w-full h-full object-cover" />
+                    </div>
+                  )}
+                </div>
+              ))}
             </div>
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Kategoriya</label>
-              <select 
-                className="input-field"
-                value={formData.category}
-                onChange={e => setFormData({...formData, category: e.target.value})} 
-              >
-                <option value="Yangiliklar">Yangiliklar</option>
-                <option value="Tadbirlar">Tadbirlar</option>
-                <option value="Qabul">Qabul</option>
-                <option value="Yutuqlar">Yutuqlar</option>
-                <option value="E'lonlar">E'lonlar</option>
-              </select>
-            </div>
+          </div>
+
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1">Kategoriya</label>
+            <select 
+              className="input-field"
+              value={formData.category}
+              onChange={e => setFormData({...formData, category: e.target.value})} 
+            >
+              <option value="Yangiliklar">Yangiliklar</option>
+              <option value="Tadbirlar">Tadbirlar</option>
+              <option value="Qabul">Qabul</option>
+              <option value="Yutuqlar">Yutuqlar</option>
+              <option value="E'lonlar">E'lonlar</option>
+            </select>
           </div>
 
           <div className="flex items-center gap-2 mt-2">
@@ -139,11 +174,23 @@ export default function AnnouncementsPage() {
             <div className="text-center py-10 text-gray-500 bg-white rounded-xl border">Hech qanday ma'lumot topilmadi.</div>
           ) : announcements.map(a => (
             <article key={a.id} className="card border p-5 md:p-6 bg-white overflow-hidden flex flex-col md:flex-row gap-5">
-              {a.imageUrl && (
-                <div className="w-full md:w-48 h-40 md:h-auto rounded-lg overflow-hidden flex-shrink-0 bg-gray-100">
-                  <img src={a.imageUrl} alt={a.title} className="w-full h-full object-cover" />
-                </div>
-              )}
+              {(() => {
+                const urls = a.imageUrl ? a.imageUrl.split(',').map(url => url.trim()).filter(Boolean) : [];
+                if (urls.length > 1) {
+                  return (
+                    <div className="w-full md:w-48 h-40 md:h-48 rounded-lg overflow-hidden flex-shrink-0 bg-gray-100">
+                      <Carousel images={urls} />
+                    </div>
+                  );
+                } else if (urls.length === 1) {
+                  return (
+                    <div className="w-full md:w-48 h-40 md:h-48 rounded-lg overflow-hidden flex-shrink-0 bg-gray-100">
+                      <img src={urls[0]} alt={a.title} className="w-full h-full object-cover" />
+                    </div>
+                  );
+                }
+                return null;
+              })()}
               <div className="flex-1 min-w-0 flex flex-col">
                 <div className="flex flex-wrap items-center gap-2 mb-2">
                   <h2 className="font-semibold text-lg text-gray-800">{a.title}</h2>

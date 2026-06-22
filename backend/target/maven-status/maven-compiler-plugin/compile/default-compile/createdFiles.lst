@@ -6,6 +6,7 @@ uz\texnikum\model\Program$ProgramBuilder.class
 uz\texnikum\model\Grade$GradeType.class
 uz\texnikum\controller\ProgramController.class
 uz\texnikum\model\Application.class
+uz\texnikum\model\GroupScheduleFile.class
 uz\texnikum\repository\ScheduleRepository.class
 uz\texnikum\model\Announcement.class
 uz\texnikum\model\Student.class
@@ -24,10 +25,12 @@ uz\texnikum\config\WebMvcConfig.class
 uz\texnikum\model\Subject.class
 uz\texnikum\model\Grade.class
 uz\texnikum\config\DataInitializer.class
+uz\texnikum\model\GroupScheduleFile$GroupScheduleFileBuilder.class
 uz\texnikum\controller\AuthController.class
 uz\texnikum\model\Application$Status.class
 uz\texnikum\security\JwtFilter.class
 uz\texnikum\model\Program.class
+uz\texnikum\repository\GroupScheduleFileRepository.class
 uz\texnikum\model\Grade$GradeBuilder.class
 uz\texnikum\repository\GradeRepository.class
 uz\texnikum\repository\AnnouncementRepository.class
@@ -37,4 +40,5 @@ uz\texnikum\security\SecurityConfig.class
 uz\texnikum\model\Announcement$AnnouncementBuilder.class
 uz\texnikum\controller\FileUploadController.class
 uz\texnikum\controller\AdmissionController.class
+uz\texnikum\controller\AdminController.class
 uz\texnikum\model\User$UserBuilder.class

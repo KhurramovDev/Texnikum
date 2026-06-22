@@ -1,201 +1,169 @@
 import { useState, useEffect } from 'react';
-import api from '../../api/client';
-import { Link } from 'react-router-dom';
 import {
-  Users, FileText, Megaphone, BookOpen,
-  Clock, TrendingUp, CheckCircle, ArrowRight
+  Users, FileText, BookOpen, Bell,
+  TrendingUp, ArrowUpRight, Clock, CheckCircle,
+  AlertCircle, ChevronRight, UserPlus
 } from 'lucide-react';
-
-const statCardStyle = {
-  background: '#1e293b',
-  border: '1px solid #334155',
-  borderRadius: '16px',
-  padding: '24px',
-  position: 'relative',
-  overflow: 'hidden',
-};
+import { Link } from 'react-router-dom';
+import api from '../../api/client';
 
 export default function AdminDashboardPage() {
-  const [metrics, setMetrics] = useState({
-    totalStudents: 0,
-    totalApplications: 0,
-    pendingApplications: 0,
-    totalAnnouncements: 0,
-    totalPrograms: 0,
-  });
-  const [loading, setLoading] = useState(true);
+  const [metrics, setMetrics]   = useState(null);
+  const [apps,    setApps]      = useState([]);
+  const [loading, setLoading]   = useState(true);
 
   useEffect(() => {
-    api.get('/admin/metrics')
-      .then(res => setMetrics(res.data))
-      .catch(console.error)
+    Promise.all([
+      api.get('/admin/metrics'),
+      api.get('/admin/applications'),
+    ]).then(([metricsRes, appsRes]) => {
+      setMetrics(metricsRes.data);
+      // Show last 5 applications
+      setApps(appsRes.data.slice(-5).reverse());
+    }).catch(console.error)
       .finally(() => setLoading(false));
   }, []);
 
-  const stats = [
-    {
-      label: "Jami Talabalar",
-      value: metrics.totalStudents,
-      icon: Users,
-      gradient: 'linear-gradient(135deg, #3b82f6, #1d4ed8)',
-      link: '/admin/students',
-      linkLabel: "Talabalarni ko'rish",
-    },
-    {
-      label: "Jami Arizalar",
-      value: metrics.totalApplications,
-      icon: FileText,
-      gradient: 'linear-gradient(135deg, #10b981, #047857)',
-      link: '/admin/applications',
-      linkLabel: "Arizalarni ko'rish",
-    },
-    {
-      label: "Kutilayotgan Arizalar",
-      value: metrics.pendingApplications,
-      icon: Clock,
-      gradient: 'linear-gradient(135deg, #f59e0b, #b45309)',
-      link: '/admin/applications',
-      linkLabel: "Ko'rib chiqish",
-    },
-    {
-      label: "E'lonlar",
-      value: metrics.totalAnnouncements,
-      icon: Megaphone,
-      gradient: 'linear-gradient(135deg, #8b5cf6, #6d28d9)',
-      link: '/admin/announcements',
-      linkLabel: "E'lonlarni boshqarish",
-    },
-    {
-      label: "Yo'nalishlar",
-      value: metrics.totalPrograms,
-      icon: BookOpen,
-      gradient: 'linear-gradient(135deg, #ec4899, #be185d)',
-      link: '/admin/programs',
-      linkLabel: "Yo'nalishlarni boshqarish",
-    },
-  ];
+  const adminStats = metrics ? [
+    { label: "Jami Talabalar",  value: metrics.totalStudents,      icon: Users,    color: "text-blue-600 bg-blue-50",   growth: "+Aktiv" },
+    { label: "Yangi Arizalar",  value: metrics.pendingApplications, icon: FileText, color: "text-amber-600 bg-amber-50", growth: "Yangi" },
+    { label: "Yo'nalishlar",    value: metrics.totalPrograms,       icon: BookOpen, color: "text-purple-600 bg-purple-50", growth: "Aktiv" },
+    { label: "E'lonlar",        value: metrics.totalAnnouncements,  icon: Bell,     color: "text-green-600 bg-green-50",  growth: "Jami" },
+  ] : [];
 
-  const quickActions = [
-    { label: "Yangi e'lon qo'shish", to: '/admin/announcements', icon: Megaphone, color: '#a78bfa' },
-    { label: "Arizalarni ko'rib chiqish", to: '/admin/applications', icon: FileText, color: '#34d399' },
-    { label: "Talabalar ro'yxati", to: '/admin/students', icon: Users, color: '#60a5fa' },
-    { label: "Yo'nalishlarni tahrirlash", to: '/admin/programs', icon: BookOpen, color: '#f472b6' },
-  ];
+  const statusMap = {
+    PENDING:  { label: 'Yangi',          bg: 'bg-blue-100',   text: 'text-blue-600' },
+    REVIEWED: { label: "Ko'rilmoqda",    bg: 'bg-gray-100',   text: 'text-gray-500' },
+    ACCEPTED: { label: 'Tasdiqlangan',   bg: 'bg-green-100',  text: 'text-green-600' },
+    REJECTED: { label: 'Rad etildi',     bg: 'bg-red-100',    text: 'text-red-500' },
+  };
 
   return (
-    <div style={{ maxWidth: 1100 }}>
-      {/* Header */}
-      <div className="mb-8">
-        <div className="flex items-center gap-3 mb-2">
-          <TrendingUp size={22} style={{ color: '#818cf8' }} />
-          <h1 className="text-2xl font-bold text-white">Admin Boshqaruv Paneli</h1>
-        </div>
-        <p style={{ color: '#94a3b8' }} className="text-sm">
-          Sho'rchi 3-son Texnikumi — barcha tizimlarni shu yerdan boshqaring
-        </p>
+    <div className="space-y-8 animate-in fade-in duration-500">
+      {/* Page Header */}
+      <div>
+        <h1 className="text-3xl font-extrabold text-primary-900">Admin Boshqaruv Paneli</h1>
+        <p className="text-gray-500 text-sm mt-1 font-medium">Texnikum tizimidagi barcha jarayonlar nazorati</p>
       </div>
 
       {/* Stats Grid */}
       {loading ? (
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4 mb-8">
-          {[...Array(5)].map((_, i) => (
-            <div key={i} style={{ ...statCardStyle, height: 140 }} className="animate-pulse">
-              <div style={{ width: 50, height: 50, borderRadius: 12, background: '#334155' }} className="mb-3" />
-              <div style={{ width: '60%', height: 12, borderRadius: 6, background: '#334155' }} />
-            </div>
-          ))}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+          {[1,2,3,4].map(n => <div key={n} className="bg-white h-32 rounded-[2.5rem] animate-pulse border border-gray-100" />)}
         </div>
       ) : (
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4 mb-8">
-          {stats.map(({ label, value, icon: Icon, gradient, link, linkLabel }) => (
-            <div key={label} style={statCardStyle} className="group">
-              {/* Glow bg */}
-              <div style={{
-                position: 'absolute', top: -20, right: -20,
-                width: 80, height: 80, borderRadius: '50%',
-                background: gradient, opacity: 0.12, filter: 'blur(20px)'
-              }} />
-              <div className="w-11 h-11 rounded-xl flex items-center justify-center mb-3"
-                style={{ background: gradient }}>
-                <Icon size={20} className="text-white" />
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+          {adminStats.map((stat, i) => (
+            <div key={i} className="bg-white p-6 rounded-[2.5rem] shadow-sm border border-gray-100 group hover:shadow-xl transition-all">
+              <div className="flex justify-between items-start mb-4">
+                <div className={`w-12 h-12 rounded-2xl flex items-center justify-center ${stat.color} group-hover:scale-110 transition-transform`}>
+                  <stat.icon size={24} />
+                </div>
+                <span className="text-[10px] font-black text-green-500 bg-green-50 px-2 py-1 rounded-lg">
+                  {stat.growth}
+                </span>
               </div>
-              <div className="text-3xl font-bold text-white mb-0.5">{value}</div>
-              <div className="text-xs mb-3" style={{ color: '#94a3b8' }}>{label}</div>
-              <Link
-                to={link}
-                className="flex items-center gap-1 text-xs font-medium transition-all"
-                style={{ color: '#818cf8' }}
-              >
-                {linkLabel}
-                <ArrowRight size={12} />
-              </Link>
+              <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest">{stat.label}</p>
+              <h3 className="text-3xl font-black text-primary-900 mt-1">{stat.value}</h3>
             </div>
           ))}
         </div>
       )}
 
-      {/* Quick Actions */}
-      <div className="mb-4">
-        <h2 className="text-base font-semibold text-white mb-4">Tezkor Harakatlar</h2>
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-          {quickActions.map(({ label, to, icon: Icon, color }) => (
-            <Link
-              key={to}
-              to={to}
-              className="flex items-center gap-3 p-4 rounded-xl transition-all group"
-              style={{
-                background: '#1e293b',
-                border: '1px solid #334155',
-                textDecoration: 'none',
-              }}
-              onMouseEnter={e => {
-                e.currentTarget.style.borderColor = color;
-                e.currentTarget.style.background = '#1e293b';
-              }}
-              onMouseLeave={e => {
-                e.currentTarget.style.borderColor = '#334155';
-              }}
-            >
-              <div className="w-9 h-9 rounded-lg flex items-center justify-center flex-shrink-0"
-                style={{ background: color + '22', color }}>
-                <Icon size={18} />
+      <div className="grid lg:grid-cols-12 gap-8">
+        {/* Recent Applications */}
+        <div className="lg:col-span-8">
+          <div className="bg-white rounded-[2.5rem] shadow-sm border border-gray-100 overflow-hidden">
+            <div className="px-8 py-6 border-b border-gray-50 flex items-center justify-between">
+              <h2 className="text-xl font-bold text-primary-900 flex items-center gap-3">
+                <FileText className="text-accent" /> Oxirgi Arizalar
+              </h2>
+              <Link to="/admin/applications" className="text-accent font-bold text-xs hover:underline flex items-center gap-1">
+                Barchasi <ChevronRight size={14} />
+              </Link>
+            </div>
+            <div className="p-4">
+              {loading ? (
+                <div className="space-y-2">
+                  {[1,2,3].map(n => <div key={n} className="h-16 bg-gray-50 rounded-2xl animate-pulse" />)}
+                </div>
+              ) : apps.length === 0 ? (
+                <div className="py-12 text-center text-gray-400 text-sm">Hozircha arizalar yo'q</div>
+              ) : (
+                <div className="space-y-2">
+                  {apps.map((app) => {
+                    const st = statusMap[app.status] || statusMap.PENDING;
+                    return (
+                      <div key={app.id} className="flex items-center justify-between p-4 hover:bg-gray-50 rounded-2xl transition-colors border border-transparent hover:border-gray-100">
+                        <div className="flex items-center gap-4">
+                          <div className="w-10 h-10 rounded-xl bg-primary-900 text-white flex items-center justify-center font-bold text-sm">
+                            {app.fullName?.charAt(0)}
+                          </div>
+                          <div>
+                            <p className="font-bold text-gray-800 text-sm">{app.fullName}</p>
+                            <p className="text-[10px] text-gray-400 font-bold uppercase">{app.program} yo'nalishi</p>
+                          </div>
+                        </div>
+                        <div className="text-right">
+                          <p className="text-xs font-bold text-primary-900 mb-1">
+                            {app.submittedAt ? new Date(app.submittedAt).toLocaleDateString('uz-UZ') : 'Bugun'}
+                          </p>
+                          <span className={`text-[9px] font-black px-2 py-0.5 rounded-md uppercase tracking-tighter ${st.bg} ${st.text}`}>
+                            {st.label}
+                          </span>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+
+        {/* Quick Actions Sidebar */}
+        <div className="lg:col-span-4 space-y-6">
+          <div className="bg-primary-900 rounded-[2.5rem] p-8 text-white shadow-xl relative overflow-hidden">
+            <div className="absolute top-0 right-0 w-32 h-32 bg-accent/20 rounded-full -mr-16 -mt-16"></div>
+            <h3 className="text-lg font-bold mb-6 flex items-center gap-2 relative z-10">
+              <TrendingUp size={20} className="text-accent" /> Tezkor tugmalar
+            </h3>
+            <div className="space-y-3 relative z-10">
+              <Link to="/admin/announcements" className="flex items-center justify-between w-full p-4 bg-white/10 hover:bg-white/20 rounded-2xl transition-all border border-white/5 group">
+                <span className="text-sm font-bold">E'lon qo'shish</span>
+                <Bell size={18} className="group-hover:rotate-12 transition-transform" />
+              </Link>
+              <Link to="/admin/students" className="flex items-center justify-between w-full p-4 bg-white/10 hover:bg-white/20 rounded-2xl transition-all border border-white/5 group">
+                <span className="text-sm font-bold">Talaba qo'shish</span>
+                <UserPlus size={18} className="group-hover:scale-110 transition-transform" />
+              </Link>
+              <Link to="/admin/applications" className="flex items-center justify-between w-full p-4 bg-accent hover:bg-accent-dark rounded-2xl transition-all shadow-lg shadow-accent/20 group">
+                <span className="text-sm font-bold">Arizalar</span>
+                <ArrowUpRight size={18} />
+              </Link>
+            </div>
+          </div>
+
+          {/* System Status */}
+          <div className="bg-white rounded-[2.5rem] p-8 shadow-sm border border-gray-100">
+            <h4 className="text-xs font-bold text-gray-400 uppercase tracking-widest mb-4">Tizim holati</h4>
+            <div className="space-y-4">
+              <div className="flex items-center gap-3">
+                <CheckCircle size={16} className="text-green-500" />
+                <span className="text-sm font-bold text-gray-700">Server: Online</span>
               </div>
-              <span className="text-sm font-medium text-white leading-tight">{label}</span>
-            </Link>
-          ))}
+              <div className="flex items-center gap-3">
+                <Clock size={16} className="text-blue-500" />
+                <span className="text-sm font-bold text-gray-700">Oxirgi zahira: 04:00</span>
+              </div>
+              <div className="flex items-center gap-3">
+                <AlertCircle size={16} className="text-accent" />
+                <span className="text-sm font-bold text-gray-700">Xotira: 12% bo'sh</span>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
-
-      {/* Pending notice */}
-      {metrics.pendingApplications > 0 && (
-        <div className="mt-6 flex items-center gap-4 p-4 rounded-xl"
-          style={{ background: '#451a0322', border: '1px solid #92400e' }}>
-          <Clock size={20} style={{ color: '#fbbf24' }} />
-          <div className="flex-1">
-            <span className="text-sm font-semibold" style={{ color: '#fbbf24' }}>
-              {metrics.pendingApplications} ta ariza ko'rib chiqilishini kutmoqda
-            </span>
-            <p className="text-xs mt-0.5" style={{ color: '#94a3b8' }}>
-              Arizalar bo'limiga o'tib ko'rib chiqing
-            </p>
-          </div>
-          <Link to="/admin/applications"
-            className="text-xs font-semibold px-3 py-1.5 rounded-lg transition-colors"
-            style={{ background: '#92400e', color: '#fde68a' }}>
-            Ko'rish
-          </Link>
-        </div>
-      )}
-
-      {metrics.pendingApplications === 0 && !loading && (
-        <div className="mt-6 flex items-center gap-3 p-4 rounded-xl"
-          style={{ background: '#052e1622', border: '1px solid #166534' }}>
-          <CheckCircle size={18} style={{ color: '#4ade80' }} />
-          <span className="text-sm" style={{ color: '#4ade80' }}>
-            Barcha arizalar ko'rib chiqilgan. Hamma narsa tartibda!
-          </span>
-        </div>
-      )}
     </div>
   );
 }

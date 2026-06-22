@@ -1,126 +1,180 @@
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
-import { GraduationCap, Eye, EyeOff, AlertCircle } from 'lucide-react';
+import { Lock, Mail, ArrowRight, AlertCircle, ShieldCheck, CheckCircle2, ArrowLeft } from 'lucide-react';
 
 export default function LoginPage() {
-  const [form, setForm] = useState({ email: '', password: '' });
-  const [showPass, setShowPass] = useState(false);
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
   const [error, setError] = useState('');
-  const { login, loading } = useAuth();
+  const [loading, setLoading] = useState(false);
+  const { login } = useAuth();
   const navigate = useNavigate();
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
-    if (!form.email || !form.password) { setError('Barcha maydonlarni to\'ldiring.'); return; }
-    const result = await login(form.email, form.password);
+    setLoading(true);
+    const result = await login(email, password);
+    setLoading(false);
     if (result.success) {
-      // Admin alohida panelga, talaba o'z kabinetiga
-      const savedUser = JSON.parse(localStorage.getItem('user'));
-      if (savedUser?.role === 'ADMIN') {
-        navigate('/admin');
-      } else {
-        navigate('/portal/dashboard');
-      }
+      // Get user from localStorage since login() saves it there
+      const stored = JSON.parse(localStorage.getItem('user'));
+      if (stored?.role === 'ADMIN') navigate('/admin', { replace: true });
+      else navigate('/portal/dashboard', { replace: true });
     } else {
-      setError(result.message || 'Email yoki parol noto\'g\'ri.');
+      setError(result.message || 'Email yoki parol xato. Iltimos, qaytadan urinib ko\'ring.');
     }
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-50 to-blue-50 flex items-center justify-center px-4 py-12">
-      <div className="w-full max-w-md">
-        {/* Card */}
-        <div className="card p-8 md:p-10">
-          {/* Logo */}
-          <div className="flex flex-col items-center mb-8">
-            <div className="w-14 h-14 bg-primary-900 rounded-2xl flex items-center justify-center mb-4 shadow-lg">
-              <GraduationCap size={30} className="text-white" />
-            </div>
-            <h1 className="text-xl font-bold text-primary-900 text-center">Sho'rchi 3-son Texnikumi</h1>
-            <p className="text-gray-500 text-xs mt-1 text-center">Talaba shaxsiy kabinetiga kirish</p>
+    <div className="min-h-screen bg-gray-50 flex items-center justify-center p-4 relative overflow-hidden">
+      {/* Background Decorations */}
+      <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-accent/5 rounded-full -mr-64 -mt-64 blur-3xl"></div>
+      <div className="absolute bottom-0 left-0 w-[500px] h-[500px] bg-primary-900/5 rounded-full -ml-64 -mb-64 blur-3xl"></div>
+
+      <div className="max-w-5xl w-full grid lg:grid-cols-2 bg-white rounded-[3rem] shadow-2xl overflow-hidden relative z-10 border border-gray-100">
+
+        {/* Left Side: Info & Branding */}
+        <div className="bg-primary-900 p-10 md:p-16 text-white flex flex-col justify-between relative overflow-hidden">
+          <div className="absolute inset-0 opacity-10">
+             <div className="absolute inset-0" style={{backgroundImage:'radial-gradient(circle at 2px 2px, white 1px, transparent 0)', backgroundSize:'32px 32px'}} />
           </div>
 
-          {/* Error */}
+          <div className="relative z-10">
+            <Link to="/" className="flex items-center gap-3 mb-12 group">
+              <img
+                src="/ministry-logo.png"
+                alt="Texnikum logosi"
+                className="w-12 h-12 object-contain rounded-2xl"
+              />
+              <span className="font-black text-xl tracking-tight uppercase">3-SON <br/><span className="text-blue-300 text-xs tracking-widest">Texnikum</span></span>
+            </Link>
+
+            <h1 className="text-3xl md:text-4xl font-extrabold mb-6 leading-tight">
+              Talabalar va xodimlar <span className="text-accent">portali</span>
+            </h1>
+            <p className="text-blue-200 text-lg leading-relaxed mb-10">
+              O'quv jarayonini raqamli formatda kuzatib boring. Dars jadvali, baholar va e'lonlar endi bitta tizimda.
+            </p>
+
+            <div className="space-y-4">
+              {[
+                "Dars jadvalini onlayn ko'rish",
+                "O'zlashtirish ko'rsatkichlari (GPA)",
+                "O'quv materiallarini yuklab olish"
+              ].map((item, i) => (
+                <div key={i} className="flex items-center gap-3 text-sm font-medium text-blue-100">
+                  <CheckCircle2 size={18} className="text-accent" />
+                  {item}
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div className="relative z-10 mt-12 pt-8 border-t border-white/10 flex items-center gap-4">
+             <img
+              src="/ministry-logo.png"
+              alt="OTV Logo"
+              className="w-12 h-12 object-contain"
+            />
+            <p className="text-[10px] font-bold text-blue-300 uppercase tracking-widest leading-tight">
+              Oliy ta'lim, fan va innovatsiyalar <br/> vazirligi tizimida
+            </p>
+          </div>
+        </div>
+
+        {/* Right Side: Login Form */}
+        <div className="p-10 md:p-16 flex flex-col justify-center relative">
+          {/* Back button */}
+          <button
+            onClick={() => {
+              if (window.history.length > 1) {
+                navigate(-1);
+              } else {
+                navigate('/');
+              }
+            }}
+            className="absolute top-8 right-8 flex items-center gap-1.5 px-4 py-2 bg-gray-50 hover:bg-gray-100 text-gray-500 hover:text-gray-900 rounded-xl text-xs font-bold transition-all border border-gray-100/50"
+          >
+            <ArrowLeft size={14} /> Orqaga
+          </button>
+
+          <div className="mb-10">
+            <h2 className="text-3xl font-black text-primary-900 mb-2">Xush kelibsiz!</h2>
+            <p className="text-gray-400 text-sm font-medium">Tizimga kirish uchun ma'lumotlaringizni kiriting</p>
+          </div>
+
           {error && (
-            <div className="flex items-center gap-2.5 bg-red-50 border border-red-200 text-red-700 rounded-lg px-4 py-3 mb-5 text-sm">
-              <AlertCircle size={16} className="flex-shrink-0" />
+            <div className="bg-red-50 border border-red-100 text-red-600 px-6 py-4 rounded-2xl flex items-center gap-3 mb-8 text-sm font-bold animate-shake">
+              <AlertCircle size={20} />
               {error}
             </div>
           )}
 
-          <form onSubmit={handleSubmit} className="space-y-4">
-            <div>
-              <label htmlFor="email" className="block text-sm font-medium text-gray-700 mb-1.5">
-                Email manzil
-              </label>
-              <input
-                id="email"
-                type="email"
-                autoComplete="email"
-                placeholder="talaba@texnikum.uz"
-                value={form.email}
-                onChange={e => setForm({ ...form, email: e.target.value })}
-                className="input-field"
-              />
+          <form onSubmit={handleSubmit} className="space-y-6">
+            <div className="space-y-2">
+              <label className="text-xs font-bold text-gray-700 ml-1 uppercase tracking-widest">Elektron pochta</label>
+              <div className="relative">
+                <Mail className="absolute left-6 top-1/2 -translate-y-1/2 text-gray-400" size={18} />
+                <input
+                  type="email"
+                  required
+                  className="w-full pl-14 pr-6 py-4 bg-gray-50 border-none rounded-2xl focus:ring-2 focus:ring-accent outline-none font-medium text-gray-800 transition-all"
+                  placeholder="misol@texnikum.uz"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                />
+              </div>
             </div>
 
-            <div>
-              <label htmlFor="password" className="block text-sm font-medium text-gray-700 mb-1.5">
-                Parol
-              </label>
-              <div className="relative">
-                <input
-                  id="password"
-                  type={showPass ? 'text' : 'password'}
-                  autoComplete="current-password"
-                  placeholder="••••••••"
-                  value={form.password}
-                  onChange={e => setForm({ ...form, password: e.target.value })}
-                  className="input-field pr-11"
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowPass(!showPass)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
-                >
-                  {showPass ? <EyeOff size={18} /> : <Eye size={18} />}
-                </button>
+            <div className="space-y-2">
+              <div className="flex justify-between items-center ml-1">
+                <label className="text-xs font-bold text-gray-700 uppercase tracking-widest">Parol</label>
+                <button type="button" className="text-[10px] font-bold text-accent-dark hover:underline">Parolni unutdingizmi?</button>
               </div>
+              <div className="relative">
+                <Lock className="absolute left-6 top-1/2 -translate-y-1/2 text-gray-400" size={18} />
+                <input
+                  type="password"
+                  required
+                  className="w-full pl-14 pr-6 py-4 bg-gray-50 border-none rounded-2xl focus:ring-2 focus:ring-accent outline-none font-medium text-gray-800 transition-all"
+                  placeholder="••••••••"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                />
+              </div>
+            </div>
+
+            <div className="flex items-center gap-2 ml-1">
+              <input type="checkbox" id="remember" className="w-4 h-4 rounded-md border-gray-300 text-accent focus:ring-accent cursor-pointer" />
+              <label htmlFor="remember" className="text-xs font-bold text-gray-500 cursor-pointer select-none">Meni eslab qol</label>
             </div>
 
             <button
               type="submit"
               disabled={loading}
-              className="btn-primary w-full mt-2 disabled:opacity-60 disabled:cursor-not-allowed"
+              className="w-full bg-primary-900 text-white py-5 rounded-[2rem] font-bold shadow-xl shadow-primary-900/20 flex items-center justify-center gap-3 hover:bg-primary-800 transition-all active:scale-95 disabled:opacity-50"
             >
-              {loading ? (
-                <span className="flex items-center gap-2">
-                  <svg className="animate-spin h-4 w-4" fill="none" viewBox="0 0 24 24">
-                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"/>
-                    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z"/>
-                  </svg>
-                  Kirish...
-                </span>
-              ) : 'Kirish'}
+              {loading ? "Kirilmoqda..." : (
+                <>Tizimga kirish <ArrowRight size={20} /></>
+              )}
             </button>
           </form>
 
-          <div className="mt-6 pt-6 border-t border-gray-100 text-center">
-            <p className="text-gray-500 text-sm">
-              Muammolaringiz bormi?{' '}
-              <Link to="/contact" className="text-primary-900 font-semibold hover:underline">
-                Biz bilan bog'laning
-              </Link>
+          <div className="mt-12 text-center">
+            <p className="text-xs text-gray-400 font-medium">
+              Hisobingiz yo'qmi? <Link to="/contact" className="text-accent-dark font-bold hover:underline">O'quv bo'limiga murojaat qiling</Link>
             </p>
           </div>
-        </div>
 
-        <p className="text-center text-gray-400 text-xs mt-6">
-          <Link to="/" className="hover:text-primary-900 transition-colors">← Bosh sahifaga qaytish</Link>
-        </p>
+          <div className="mt-8 flex items-center justify-center gap-2 text-[10px] text-gray-300 font-bold uppercase tracking-widest">
+            <ShieldCheck size={14} />
+            Xavfsiz ulanish tasdiqlangan
+          </div>
+        </div>
       </div>
     </div>
   );
 }
+
