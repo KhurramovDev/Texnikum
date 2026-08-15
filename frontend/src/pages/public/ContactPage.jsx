@@ -5,6 +5,7 @@ import {
   AlertCircle, Send, MessageSquare, Headphones, Globe
 } from 'lucide-react';
 import { useTheme } from '../../context/ThemeContext';
+import api from '../../api/client';
 
 const contactTr = {
   uz: {
@@ -92,7 +93,7 @@ export default function ContactPage() {
   const { lang } = useTheme();
   const tr = contactTr[lang] || contactTr.uz;
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
 
@@ -102,12 +103,16 @@ export default function ContactPage() {
     }
 
     setLoading(true);
-    // Simulate API call
-    setTimeout(() => {
-      setLoading(false);
+    try {
+      await api.post('/inquiries', form);
       setSubmitted(true);
+      setForm({ name: '', email: '', subject: '', message: '' });
       window.scrollTo({ top: 0, behavior: 'smooth' });
-    }, 1500);
+    } catch (err) {
+      setError(err.response?.data?.message || 'Xatolik yuz berdi. Qaytadan urinib ko\'ring.');
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -166,12 +171,43 @@ export default function ContactPage() {
               {/* Social Connect */}
               <div className="mt-12 pt-8 border-t border-gray-50">
                 <h3 className="font-bold text-primary-900 mb-4">{tr.social}</h3>
-                <div className="flex gap-3">
-                  {['Telegram', 'Instagram', 'Facebook', 'YouTube'].map(social => (
-                    <button key={social} className="px-4 py-2 bg-gray-50 hover:bg-accent hover:text-white rounded-xl text-xs font-bold text-gray-500 transition-all">
-                      {social}
-                    </button>
-                  ))}
+                <div className="flex flex-wrap gap-3">
+                  <a
+                    href="https://t.me/shurchi3sontexnikumi"
+                    target="_blank"
+                    rel="noreferrer"
+                    className="flex items-center gap-2 px-4 py-2.5 bg-sky-50 text-sky-700 hover:bg-sky-600 hover:text-white rounded-xl text-xs font-bold transition-all shadow-sm group"
+                  >
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.373 0 0 5.373 0 12s5.373 12 12 12 12-5.373 12-12S18.627 0 12 0zm5.562 8.248-1.97 9.289c-.145.658-.537.818-1.084.508l-3-2.21-1.447 1.394c-.16.16-.295.295-.605.295l.213-3.053 5.56-5.023c.242-.213-.054-.333-.373-.12l-6.871 4.326-2.962-.924c-.643-.204-.657-.643.136-.953l11.57-4.461c.537-.194 1.006.131.833.932z"/></svg>
+                    Telegram Kanal
+                  </a>
+                  <a
+                    href="https://t.me/shorchi3_bot"
+                    target="_blank"
+                    rel="noreferrer"
+                    className="flex items-center gap-2 px-4 py-2.5 bg-blue-50 text-blue-700 hover:bg-blue-600 hover:text-white rounded-xl text-xs font-bold transition-all shadow-sm"
+                  >
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.373 0 0 5.373 0 12s5.373 12 12 12 12-5.373 12-12S18.627 0 12 0zm5.562 8.248-1.97 9.289c-.145.658-.537.818-1.084.508l-3-2.21-1.447 1.394c-.16.16-.295.295-.605.295l.213-3.053 5.56-5.023c.242-.213-.054-.333-.373-.12l-6.871 4.326-2.962-.924c-.643-.204-.657-.643.136-.953l11.57-4.461c.537-.194 1.006.131.833.932z"/></svg>
+                    Telegram Bot (@shorchi3_bot)
+                  </a>
+                  <a
+                    href="https://instagram.com"
+                    target="_blank"
+                    rel="noreferrer"
+                    className="flex items-center gap-2 px-4 py-2.5 bg-pink-50 text-pink-700 hover:bg-pink-600 hover:text-white rounded-xl text-xs font-bold transition-all shadow-sm"
+                  >
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line></svg>
+                    Instagram
+                  </a>
+                  <a
+                    href="https://youtube.com"
+                    target="_blank"
+                    rel="noreferrer"
+                    className="flex items-center gap-2 px-4 py-2.5 bg-red-50 text-red-700 hover:bg-red-600 hover:text-white rounded-xl text-xs font-bold transition-all shadow-sm"
+                  >
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
+                    YouTube
+                  </a>
                 </div>
               </div>
             </div>

@@ -83,3 +83,28 @@ INSERT INTO teachers (full_name, position, subject, experience, education, categ
 SELECT 'leaders' as tbl, COUNT(*) FROM leaders
 UNION ALL
 SELECT 'teachers', COUNT(*) FROM teachers;
+
+-- ═══════════════════════════════════════════════════
+-- GURUHLAR VA O'QITUVCHI BIRIKTIRMALARI (SAMPLE DATA)
+-- ═══════════════════════════════════════════════════
+
+-- Sample Groups
+INSERT INTO groups (name, specialty, course, academic_year, status) VALUES
+('AT-101', 'Axborot texnologiyalari', 1, '2024-2025', 'ACTIVE'),
+('IQ-201', 'Iqtisodiyot va buxgalteriya', 2, '2024-2025', 'ACTIVE'),
+('AV-102', 'Avtomobilsozlik', 1, '2024-2025', 'ACTIVE')
+ON CONFLICT (name) DO NOTHING;
+
+-- Sample Teacher User
+INSERT INTO users (full_name, email, password_hash, role, phone)
+VALUES ('Dilbar Abdullayeva', 'o''qituvchi@texnikum.uz',
+        '$2a$10$slYQmyNdgTY18LLjOB1E9.e0Qzg.4KL2mBJFrXzJ0BvE4YIOQ7Pm2', -- "teacher123"
+        'TEACHER', '+998902667881')
+ON CONFLICT (email) DO NOTHING;
+
+-- Update Teacher record with user_id
+UPDATE teachers 
+SET user_id = (SELECT id FROM users WHERE email = 'o''qituvchi@texnikum.uz' LIMIT 1)
+WHERE full_name LIKE 'Abdullayeva Dilbar%';
+
+

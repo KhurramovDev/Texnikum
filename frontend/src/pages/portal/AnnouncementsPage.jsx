@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
-import { Bell, AlertCircle, Info, CheckCircle, Plus, ImageIcon, X } from 'lucide-react';
-import api from '../../api/client';
+import { Bell, AlertCircle, Info, CheckCircle, Plus, ImageIcon, X, Upload } from 'lucide-react';
+import api, { uploadFile } from '../../api/client';
 import { useAuth } from '../../context/AuthContext';
 import Carousel from '../../components/Carousel';
 
@@ -15,6 +15,7 @@ export default function AnnouncementsPage() {
     title: '', body: '', category: 'Yangiliklar', imageUrl: '', isPublic: true
   });
   const [imageUrls, setImageUrls] = useState(['', '', '']);
+  const [uploadingIdx, setUploadingIdx] = useState(null);
   const [submitting, setSubmitting] = useState(false);
 
   const fetchAnnouncements = () => {
@@ -28,8 +29,29 @@ export default function AnnouncementsPage() {
     fetchAnnouncements();
   }, []);
 
+  const handleFileUpload = async (e, idx) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    setUploadingIdx(idx);
+    try {
+      const uploadedUrl = await uploadFile(file);
+      const newUrls = [...imageUrls];
+      newUrls[idx] = uploadedUrl;
+      setImageUrls(newUrls);
+    } catch (err) {
+      console.error(err);
+      alert("Rasm yuklashda xatolik yuz berdi! Qayta urinib ko'ring.");
+    } finally {
+      setUploadingIdx(null);
+    }
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (!formData.title.trim() || !formData.body.trim()) {
+      alert("Sarlavha va matn kiritilishi shart!");
+      return;
+    }
     setSubmitting(true);
     try {
       const filteredUrls = imageUrls.map(url => url.trim()).filter(Boolean);
@@ -41,7 +63,8 @@ export default function AnnouncementsPage() {
       fetchAnnouncements();
     } catch (err) {
       console.error(err);
-      alert("Xatolik yuz berdi!");
+      const msg = err.response?.data?.message || err.message || "Xatolik yuz berdi";
+      alert("Xatolik: " + msg);
     } finally {
       setSubmitting(false);
     }
@@ -91,15 +114,15 @@ export default function AnnouncementsPage() {
           </div>
 
           <div className="space-y-3">
-            <label className="block text-sm font-medium text-gray-700 mb-1">Rasm URL-lari (Maksimum 3 ta)</label>
+            <label className="block text-sm font-medium text-gray-700 mb-1">Rasmlar (Fayl yuklash yoki URL link, max 3 ta)</label>
             <div className="grid md:grid-cols-3 gap-4">
               {imageUrls.map((url, idx) => (
                 <div key={idx} className="space-y-2">
-                  <div className="relative flex gap-2 items-center">
+                  <div className="relative flex flex-col gap-2">
                     <div className="relative flex-1">
                       <input 
                         type="text" 
-                        placeholder={`Rasm ${idx + 1} URL (https://...)`}
+                        placeholder={`Rasm ${idx + 1} URL yoki fayl...`}
                         className="input-field pl-9" 
                         value={url} 
                         onChange={e => {
@@ -110,22 +133,35 @@ export default function AnnouncementsPage() {
                       />
                       <ImageIcon size={16} className="absolute left-3 top-3.5 text-gray-400" />
                     </div>
-                    {url && (
-                      <button
-                        type="button"
-                        onClick={() => {
-                          const newUrls = [...imageUrls];
-                          newUrls[idx] = '';
-                          setImageUrls(newUrls);
-                        }}
-                        className="p-3 bg-red-50 hover:bg-red-100 text-red-500 rounded-xl transition-all"
-                      >
-                        <X size={14} />
-                      </button>
-                    )}
+                    <div className="flex gap-2">
+                      <label className="cursor-pointer flex-1 py-2 px-3 bg-gray-100 hover:bg-gray-200 text-gray-700 text-xs font-semibold rounded-xl text-center flex items-center justify-center gap-1.5 transition-all">
+                        <Upload size={14} />
+                        <span>{uploadingIdx === idx ? 'Yuklanmoqda...' : 'Fayl tanlash'}</span>
+                        <input
+                          type="file"
+                          accept="image/*"
+                          className="hidden"
+                          onChange={e => handleFileUpload(e, idx)}
+                          disabled={uploadingIdx === idx}
+                        />
+                      </label>
+                      {url && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const newUrls = [...imageUrls];
+                            newUrls[idx] = '';
+                            setImageUrls(newUrls);
+                          }}
+                          className="p-2 bg-red-50 hover:bg-red-100 text-red-500 rounded-xl transition-all"
+                        >
+                          <X size={14} />
+                        </button>
+                      )}
+                    </div>
                   </div>
                   {url && (
-                    <div className="relative rounded-lg overflow-hidden border h-24">
+                    <div className="relative rounded-lg overflow-hidden border h-24 bg-gray-50">
                       <img src={url} alt={`Preview ${idx + 1}`} className="w-full h-full object-cover" />
                     </div>
                   )}

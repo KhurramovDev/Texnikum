@@ -148,10 +148,22 @@ export default function HomePage() {
   return (
     <div className="bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 min-h-screen transition-colors duration-500">
 
-      {/* ══ HERO SECTION WITH GLOW ORNAMENTS ══ */}
-      <section className="relative bg-[#0b1b3d] dark:bg-slate-950 text-white overflow-hidden py-20 lg:py-28 transition-colors duration-500">
+      {/* ══ HERO SECTION WITH SEAMLESS BLENDED BACKGROUND ══ */}
+      <section className="relative bg-[#07132c] dark:bg-slate-950 text-white overflow-hidden py-20 lg:py-28 transition-colors duration-500">
         
-        {/* Soft Background Ornaments */}
+        {/* Building Background Photo - Clearly Visible with Text Contrast Overlay */}
+        <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none">
+          <img
+            src="/texnikum-building.jpg"
+            alt="Sho'rchi 3-son Texnikumi"
+            className="w-full h-full object-cover object-center scale-100 opacity-80 dark:opacity-65"
+          />
+          {/* Balanced gradient overlay: darker on the left for text readability, clearer on the building, smooth fade at bottom */}
+          <div className="absolute inset-0 bg-gradient-to-r from-[#07132c]/95 via-[#07132c]/75 to-[#07132c]/40 dark:from-slate-950/95 dark:via-slate-950/80 dark:to-slate-950/50" />
+          <div className="absolute inset-0 bg-gradient-to-t from-[#07132c] via-transparent to-transparent dark:from-slate-950" />
+        </div>
+        
+        {/* Soft Background Glow Ornaments */}
         <div className="absolute top-1/4 left-1/10 w-96 h-96 rounded-full bg-blue-600/15 blur-[120px] pointer-events-none animate-glow" />
         <div className="absolute bottom-1/4 right-1/10 w-96 h-96 rounded-full bg-amber-500/10 blur-[120px] pointer-events-none animate-glow" />
         
@@ -159,7 +171,7 @@ export default function HomePage() {
           <div className="grid lg:grid-cols-2 gap-10 lg:gap-16 items-center">
 
             <div>
-              <div className="inline-flex items-center gap-2 mb-6 bg-white/5 border border-white/10 dark:bg-slate-900/40 dark:border-slate-800 px-4 py-2 rounded-2xl">
+              <div className="inline-flex items-center gap-2 mb-6 bg-white/5 border border-white/10 dark:bg-slate-900/40 dark:border-slate-800 px-4 py-2 rounded-2xl backdrop-blur-md">
                 <img src="/ministry-logo.png" alt="OTV" className="w-6 h-6 object-contain" />
                 <span className="text-blue-300 dark:text-amber-400 text-xs font-bold uppercase tracking-[0.15em]">
                   {lang === 'uz' ? "Oliy ta'lim vazirligi tizimida" : lang === 'ru' ? "В системе Министерства высшего образования" : "Under the Ministry of Higher Education"}

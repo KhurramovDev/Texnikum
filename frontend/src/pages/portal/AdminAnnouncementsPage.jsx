@@ -1,9 +1,9 @@
 import { useState, useEffect } from 'react';
-import api from '../../api/client';
+import api, { uploadFile } from '../../api/client';
 import {
   Plus, Pencil, Trash2, Eye, EyeOff, X,
   Save, Megaphone, AlertCircle, Search,
-  Filter, Image as ImageIcon, Calendar, CheckCircle2, Link as LinkIcon
+  Filter, Image as ImageIcon, Calendar, CheckCircle2, Link as LinkIcon, Upload
 } from 'lucide-react';
 
 const CATEGORIES = ["Qabul", "Muhim", "Ta'lim", "Sport", "Madaniyat", "Boshqa"];
@@ -15,7 +15,7 @@ export default function AdminAnnouncementsPage() {
   const [showModal, setShowModal] = useState(false);
   const [editItem, setEditItem] = useState(null);
   const [form, setForm] = useState(emptyForm);
-  const [imageFile, setImageFile] = useState(null);
+  const [uploadingIdx, setUploadingIdx] = useState(null);
   const [saving, setSaving] = useState(false);
   const [deleteConfirm, setDeleteConfirm] = useState(null);
   const [searchTerm, setSearchTerm] = useState("");
@@ -56,9 +56,29 @@ export default function AdminAnnouncementsPage() {
     setShowModal(true);
   };
 
+  const handleFileUpload = async (e, idx) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    setUploadingIdx(idx);
+    try {
+      const uploadedUrl = await uploadFile(file);
+      const newUrls = [...imageUrls];
+      newUrls[idx] = uploadedUrl;
+      setImageUrls(newUrls);
+    } catch (err) {
+      console.error(err);
+      alert("Rasm yuklashda xatolik yuz berdi! Qayta urinib ko'ring.");
+    } finally {
+      setUploadingIdx(null);
+    }
+  };
+
   const handleSave = async (e) => {
     e.preventDefault();
-    if (!form.title.trim() || !form.body.trim()) return;
+    if (!form.title.trim() || !form.body.trim()) {
+      alert("Sarlavha va matn kiritilishi shart!");
+      return;
+    }
     setSaving(true);
     try {
       const filteredUrls = imageUrls.map(url => url.trim()).filter(Boolean);
@@ -70,8 +90,10 @@ export default function AdminAnnouncementsPage() {
       }
       setShowModal(false);
       fetchAnnouncements();
-    } catch (e) {
-      alert("Xatolik yuz berdi");
+    } catch (err) {
+      console.error(err);
+      const msg = err.response?.data?.message || err.message || "Xatolik yuz berdi";
+      alert("Xatolik: " + msg);
     } finally {
       setSaving(false);
     }
@@ -275,15 +297,15 @@ export default function AdminAnnouncementsPage() {
               </div>
 
               <div className="space-y-4">
-                <label className="text-xs font-bold text-gray-700 ml-1 uppercase tracking-widest">Rasm URL-lari (Maksimum 3 ta)</label>
+                <label className="text-xs font-bold text-gray-700 ml-1 uppercase tracking-widest">Rasmlar (Fayl yuklash yoki URL link, max 3 ta)</label>
                 {imageUrls.map((url, idx) => (
                   <div key={idx} className="space-y-2">
                     <div className="relative flex gap-2 items-center">
                       <div className="relative flex-1">
                         <LinkIcon size={16} className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400" />
                         <input
-                          type="url"
-                          placeholder={`Rasm ${idx + 1} URL (https://...)`}
+                          type="text"
+                          placeholder={`Rasm ${idx + 1} URL yoki fayl yuklang...`}
                           className="w-full pl-10 pr-4 py-4 bg-gray-50 border-none rounded-2xl focus:ring-2 focus:ring-accent outline-none font-medium text-gray-800 transition-all text-sm"
                           value={url}
                           onChange={e => {
@@ -293,6 +315,20 @@ export default function AdminAnnouncementsPage() {
                           }}
                         />
                       </div>
+
+                      {/* File upload button */}
+                      <label className="cursor-pointer px-4 py-4 bg-gray-100 hover:bg-gray-200 text-gray-700 font-semibold rounded-2xl transition-all flex items-center gap-2 text-xs whitespace-nowrap">
+                        <Upload size={16} />
+                        <span>{uploadingIdx === idx ? 'Yuklanmoqda...' : 'Fayl tanlash'}</span>
+                        <input
+                          type="file"
+                          accept="image/*"
+                          className="hidden"
+                          onChange={e => handleFileUpload(e, idx)}
+                          disabled={uploadingIdx === idx}
+                        />
+                      </label>
+
                       {url && (
                         <button
                           type="button"
@@ -308,7 +344,7 @@ export default function AdminAnnouncementsPage() {
                       )}
                     </div>
                     {url && (
-                      <div className="mt-2 rounded-2xl overflow-hidden border border-gray-100 h-40">
+                      <div className="mt-2 rounded-2xl overflow-hidden border border-gray-100 h-40 relative bg-gray-50">
                         <img
                           src={url}
                           alt={`Preview ${idx + 1}`}
@@ -321,7 +357,7 @@ export default function AdminAnnouncementsPage() {
                   </div>
                 ))}
                 <p className="text-[10px] text-gray-400 ml-1">
-                  Cloudinary, ImgBB, Google Drive yoki boshqa image hosting xizmatidan link kiriting
+                  Kompyuteringizdan rasm faylini yuklashingiz yoki rasm linkini joylashingiz mumkin.
                 </p>
               </div>
 

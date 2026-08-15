@@ -144,6 +144,10 @@ export function ThemeProvider({ children }) {
     return ['uz', 'ru', 'en'].includes(stored) ? stored : 'uz';
   });
 
+  // ─── Accessibility State ───
+  const [fontSize, setFontSize] = useState(() => localStorage.getItem('site_font_size') || 'base');
+  const [contrastMode, setContrastMode] = useState(() => localStorage.getItem('site_contrast_mode') || 'normal');
+
   useEffect(() => {
     const root = document.documentElement;
     if (dark) {
@@ -159,14 +163,44 @@ export function ThemeProvider({ children }) {
     localStorage.setItem('lang', lang);
   }, [lang]);
 
+  // Sync Font Size
+  useEffect(() => {
+    const root = document.documentElement;
+    root.classList.remove('font-size-sm', 'font-size-base', 'font-size-lg', 'font-size-xl');
+    root.classList.add(`font-size-${fontSize}`);
+    localStorage.setItem('site_font_size', fontSize);
+  }, [fontSize]);
+
+  // Sync Contrast Mode
+  useEffect(() => {
+    const root = document.documentElement;
+    root.classList.remove('mode-grayscale', 'mode-invert', 'mode-high-contrast');
+    if (contrastMode !== 'normal') {
+      root.classList.add(`mode-${contrastMode}`);
+    }
+    localStorage.setItem('site_contrast_mode', contrastMode);
+  }, [contrastMode]);
+
+  const resetAccessibility = () => {
+    setFontSize('base');
+    setContrastMode('normal');
+  };
+
   const toggleDark = () => setDark(d => !d);
   const t = translations[lang] || translations.uz;
 
   return (
-    <ThemeContext.Provider value={{ dark, toggleDark, lang, setLang, t }}>
+    <ThemeContext.Provider value={{
+      dark, toggleDark,
+      lang, setLang, t,
+      fontSize, setFontSize,
+      contrastMode, setContrastMode,
+      resetAccessibility
+    }}>
       {children}
     </ThemeContext.Provider>
   );
 }
 
 export const useTheme = () => useContext(ThemeContext);
+

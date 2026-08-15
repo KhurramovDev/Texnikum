@@ -45,32 +45,39 @@ public class SecurityConfig {
             .authorizeHttpRequests(auth -> auth
                 // Public endpoints — no auth required
                 .requestMatchers(HttpMethod.POST, "/api/auth/login").permitAll()
+                .requestMatchers(HttpMethod.POST, "/api/inquiries").permitAll()
                 .requestMatchers(HttpMethod.GET,  "/api/programs/**").permitAll()
                 .requestMatchers(HttpMethod.GET,  "/api/announcements").permitAll()
                 .requestMatchers(HttpMethod.POST, "/api/admissions").permitAll()
                 .requestMatchers(HttpMethod.POST, "/api/files/upload").permitAll()
                 .requestMatchers(HttpMethod.GET,  "/uploads/**").permitAll()
+                // Telegram — webhook (Telegram servers) + applicant link code (no auth)
+                .requestMatchers(HttpMethod.POST, "/api/telegram/webhook").permitAll()
+                .requestMatchers(HttpMethod.POST, "/api/applications/*/generate-link-code").permitAll()
                 // Leaders — GET public, mutate admin only
-                .requestMatchers(HttpMethod.GET,    "/api/leaders/**").permitAll()
-                .requestMatchers(HttpMethod.POST,   "/api/leaders/**").hasRole("ADMIN")
-                .requestMatchers(HttpMethod.PUT,    "/api/leaders/**").hasRole("ADMIN")
-                .requestMatchers(HttpMethod.DELETE, "/api/leaders/**").hasRole("ADMIN")
+                .requestMatchers(HttpMethod.GET,    "/api/leaders", "/api/leaders/**").permitAll()
+                .requestMatchers("/api/leaders", "/api/leaders/**").hasAnyAuthority("ROLE_ADMIN", "ADMIN")
                 // Teachers — GET public, mutate admin only
-                .requestMatchers(HttpMethod.GET,    "/api/teachers/**").permitAll()
-                .requestMatchers(HttpMethod.POST,   "/api/teachers/**").hasRole("ADMIN")
-                .requestMatchers(HttpMethod.PUT,    "/api/teachers/**").hasRole("ADMIN")
-                .requestMatchers(HttpMethod.DELETE, "/api/teachers/**").hasRole("ADMIN")
+                .requestMatchers(HttpMethod.GET,    "/api/teachers", "/api/teachers/**").permitAll()
+                .requestMatchers("/api/teachers", "/api/teachers/**").hasAnyAuthority("ROLE_ADMIN", "ADMIN")
+                // Teacher endpoints require TEACHER role
+                .requestMatchers("/api/teacher", "/api/teacher/**").hasAnyAuthority("ROLE_TEACHER", "TEACHER")
+                // Admin notifications broadcast/stats
+                .requestMatchers("/api/admin/notifications", "/api/admin/notifications/**").hasAnyAuthority("ROLE_ADMIN", "ADMIN")
                 // Admin only
-                .requestMatchers("/api/admin/**").hasRole("ADMIN")
-                .requestMatchers(HttpMethod.POST,   "/api/programs/**").hasRole("ADMIN")
-                .requestMatchers(HttpMethod.PUT,    "/api/programs/**").hasRole("ADMIN")
-                .requestMatchers(HttpMethod.DELETE, "/api/programs/**").hasRole("ADMIN")
-                .requestMatchers(HttpMethod.POST,   "/api/admin/announcements/**").hasRole("ADMIN")
-                .requestMatchers(HttpMethod.PUT,    "/api/admin/announcements/**").hasRole("ADMIN")
-                .requestMatchers(HttpMethod.DELETE, "/api/admin/announcements/**").hasRole("ADMIN")
+                .requestMatchers("/api/admin", "/api/admin/**").hasAnyAuthority("ROLE_ADMIN", "ADMIN")
+                .requestMatchers(HttpMethod.POST,   "/api/programs/**").hasAnyAuthority("ROLE_ADMIN", "ADMIN")
+                .requestMatchers(HttpMethod.PUT,    "/api/programs/**").hasAnyAuthority("ROLE_ADMIN", "ADMIN")
+                .requestMatchers(HttpMethod.DELETE, "/api/programs/**").hasAnyAuthority("ROLE_ADMIN", "ADMIN")
+                .requestMatchers(HttpMethod.POST,   "/api/admin/announcements/**").hasAnyAuthority("ROLE_ADMIN", "ADMIN")
+                .requestMatchers(HttpMethod.PUT,    "/api/admin/announcements/**").hasAnyAuthority("ROLE_ADMIN", "ADMIN")
+                .requestMatchers(HttpMethod.DELETE, "/api/admin/announcements/**").hasAnyAuthority("ROLE_ADMIN", "ADMIN")
+                // Notification endpoints — any authenticated user
+                .requestMatchers("/api/notifications/**").authenticated()
                 // Portal (student) endpoints require auth
                 .requestMatchers("/api/portal/**").authenticated()
                 .anyRequest().authenticated()
+
             )
             .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class);
 
