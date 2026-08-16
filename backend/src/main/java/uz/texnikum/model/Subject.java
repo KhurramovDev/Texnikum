@@ -1,5 +1,6 @@
 package uz.texnikum.model;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -25,7 +26,10 @@ public class Subject {
 
     private Integer credits;
 
-    @ManyToOne(fetch = FetchType.LAZY)
+    private String category;
+
+    @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "program_id")
+    @JsonIgnoreProperties({"subjects", "hibernateLazyInitializer"})
     private Program program;
 }

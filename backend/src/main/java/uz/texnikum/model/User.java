@@ -37,6 +37,7 @@ public class User {
     private Student student;
 
     public enum Role {
-        STUDENT, ADMIN
+        STUDENT, ADMIN, TEACHER
     }
 }
+

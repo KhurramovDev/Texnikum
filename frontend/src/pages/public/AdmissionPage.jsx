@@ -19,7 +19,6 @@ const admissionTr = {
     docsRequiredList: [
       "9-sinf attestati (asl nusxasi)",
       "Pasport yoki ID karta",
-      "Ota-ona pasport nusxalari",
       "086-U tibbiy ma'lumotnoma",
       "3.5x4.5 rasm (6 dona)"
     ],
@@ -48,7 +47,6 @@ const admissionTr = {
     schoolLabel: "Maktab raqami yoki nomi", schoolPlaceholder: "Masalan: 32-maktab yoki IDUM",
     nextBtn: "Hujjatlarni yuklashga o'tish",
     fileAttestat: "9-sinf Attestati", fileStudentId: "O'quvchi ID kartasi",
-    fileFatherPassport: "Otangiz pasporti", fileMotherPassport: "Onangiz pasporti",
     fileTip: "Hujjatlaringizning har ikki tomoni bitta faylda bo'lishi tavsiya etiladi. Fayl hajmi 5MB dan oshmasligi kerak.",
     backBtn: "Orqaga", loadingText: "Yuklanmoqda...", submitBtn: "Arizani tasdiqlash",
     consentText: '"Hujjatlarni yuborish" tugmasini bosish orqali siz shaxsiy ma\'lumotlaringizni qayta ishlashga rozilik bildirasiz.',
@@ -89,7 +87,6 @@ const admissionTr = {
     docsRequiredList: [
       "Аттестат за 9 класс (оригинал)",
       "Паспорт или ID-карта",
-      "Копии паспортов родителей",
       "Медицинская справка 086-У",
       "Фото 3.5х4.5 (6 штук)"
     ],
@@ -118,7 +115,6 @@ const admissionTr = {
     schoolLabel: "Номер или название школы", schoolPlaceholder: "Например: школа №32 или спец. школа",
     nextBtn: "Перейти к загрузке документов",
     fileAttestat: "Аттестат за 9 класс", fileStudentId: "ID-карта учащегося",
-    fileFatherPassport: "Паспорт отца", fileMotherPassport: "Паспорт матери",
     fileTip: "Рекомендуется загружать обе стороны документа в одном файле. Размер файла не должен превышать 5 МБ.",
     backBtn: "Назад", loadingText: "Загрузка...", submitBtn: "Подтвердить заявку",
     consentText: 'Нажимая кнопку "Отправить документы", вы даете согласие на обработку персональных данных.',
@@ -159,7 +155,6 @@ const admissionTr = {
     docsRequiredList: [
       "9th grade school certificate (original)",
       "Passport or ID card",
-      "Parents' passport copies",
       "Medical certificate (086-U)",
       "Photo 3.5x4.5 (6 copies)"
     ],
@@ -188,7 +183,6 @@ const admissionTr = {
     schoolLabel: "School Number or Name", schoolPlaceholder: "For example: School No. 32 or Special School",
     nextBtn: "Proceed to Upload Documents",
     fileAttestat: "9th Grade Certificate", fileStudentId: "Student ID Card",
-    fileFatherPassport: "Father's Passport", fileMotherPassport: "Mother's Passport",
     fileTip: "It is recommended to upload both sides of documents in one file. File size should not exceed 5MB.",
     backBtn: "Back", loadingText: "Uploading...", submitBtn: "Confirm Application",
     consentText: 'By clicking the "Confirm Application" button, you consent to the processing of personal data.',
@@ -261,13 +255,11 @@ export default function AdmissionPage() {
     region: '', district: '', school: '',
     fullName: '', phone: '', additionalPhone: '', program: '',
     gender: '',
-    attestatUrl: '', fatherPassportUrl: '', motherPassportUrl: '', studentIdUrl: ''
+    attestatUrl: '', studentIdUrl: ''
   });
   
   const [files, setFiles] = useState({
     attestat: null,
-    fatherPassport: null,
-    motherPassport: null,
     studentId: null
   });
 
@@ -293,24 +285,21 @@ export default function AdmissionPage() {
       return;
     }
 
-    if (!files.attestat || !files.fatherPassport || !files.motherPassport || !files.studentId) {
-      setError(tr.errorDocs);
-      setActiveStep(2);
-      return;
-    }
-
     setLoading(true);
     try {
-      const attestatUrlRes = await uploadFile(files.attestat);
-      const fatherPassportUrlRes = await uploadFile(files.fatherPassport);
-      const motherPassportUrlRes = await uploadFile(files.motherPassport);
-      const studentIdUrlRes = await uploadFile(files.studentId);
+      let attestatUrlRes = form.attestatUrl || '';
+      let studentIdUrlRes = form.studentIdUrl || '';
+
+      if (files.attestat) {
+        attestatUrlRes = await uploadFile(files.attestat);
+      }
+      if (files.studentId) {
+        studentIdUrlRes = await uploadFile(files.studentId);
+      }
 
       const applicationData = {
         ...form,
         attestatUrl: attestatUrlRes,
-        fatherPassportUrl: fatherPassportUrlRes,
-        motherPassportUrl: motherPassportUrlRes,
         studentIdUrl: studentIdUrlRes
       };
 
@@ -319,7 +308,8 @@ export default function AdmissionPage() {
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } catch (err) {
       console.error(err);
-      setError(tr.errorSubmit);
+      const msg = err.response?.data?.message || err.message || tr.errorSubmit;
+      setError("Xatolik: " + msg);
     } finally {
       setLoading(false);
     }
@@ -565,8 +555,6 @@ export default function AdmissionPage() {
                         <div className="grid sm:grid-cols-2 gap-4">
                            <FileInput label={tr.fileAttestat} fieldName="attestat" files={files} handleFileChange={handleFileChange} tr={tr} />
                            <FileInput label={tr.fileStudentId} fieldName="studentId" files={files} handleFileChange={handleFileChange} tr={tr} />
-                           <FileInput label={tr.fileFatherPassport} fieldName="fatherPassport" files={files} handleFileChange={handleFileChange} tr={tr} />
-                           <FileInput label={tr.fileMotherPassport} fieldName="motherPassport" files={files} handleFileChange={handleFileChange} tr={tr} />
                         </div>
 
                         <div className="bg-amber-50 p-6 rounded-[2rem] border border-amber-100 flex gap-4">

@@ -82,18 +82,30 @@ export default function Footer() {
               {localized.systemText}
             </p>
             <div className="flex gap-2">
-              {[
-                { icon: <Send size={14}/>, href: "#" },
-                { icon: <InstagramIcon size={14}/>, href: "#" },
-                { icon: <FacebookIcon size={14}/>, href: "#" },
-                { icon: <YoutubeIcon size={14}/>, href: "#" },
-              ].map((s, i) => (
-                <a key={i} href={s.href}
-                  className="w-8 h-8 border border-white/20 dark:border-slate-700 rounded-lg flex items-center justify-center text-blue-300 hover:bg-white/10 hover:text-white transition-colors"
-                >
-                  {s.icon}
-                </a>
-              ))}
+              <a
+                href="https://t.me/shurchi3sontexnikumi"
+                target="_blank"
+                rel="noreferrer"
+                title="Asosiy Telegram kanal"
+                className="w-8 h-8 border border-white/20 dark:border-slate-700 rounded-lg flex items-center justify-center text-blue-300 hover:bg-white/10 hover:text-white transition-colors"
+              >
+                <Send size={14}/>
+              </a>
+              <a
+                href="https://t.me/texnikum_kutubxonachilarimiz"
+                target="_blank"
+                rel="noreferrer"
+                title="Elektron kutubxona kanali"
+                className="w-8 h-8 border border-white/20 dark:border-slate-700 rounded-lg flex items-center justify-center text-blue-300 hover:bg-white/10 hover:text-white transition-colors"
+              >
+                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+              </a>
+              <a href="#" className="w-8 h-8 border border-white/20 dark:border-slate-700 rounded-lg flex items-center justify-center text-blue-300 hover:bg-white/10 hover:text-white transition-colors">
+                <InstagramIcon size={14}/>
+              </a>
+              <a href="#" className="w-8 h-8 border border-white/20 dark:border-slate-700 rounded-lg flex items-center justify-center text-blue-300 hover:bg-white/10 hover:text-white transition-colors">
+                <YoutubeIcon size={14}/>
+              </a>
             </div>
           </div>
 

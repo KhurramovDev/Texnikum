@@ -137,3 +137,36 @@
 /* ── No scrollbar ── */
 .no-scrollbar::-webkit-scrollbar { display: none; }
 .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+/* ── Accessibility (Maxsus imkoniyatlar) ── */
+html.font-size-sm { font-size: 14px !important; }
+html.font-size-base { font-size: 16px !important; }
+html.font-size-lg { font-size: 18.5px !important; }
+html.font-size-xl { font-size: 21px !important; }
+
+html.mode-grayscale {
+  filter: grayscale(100%) !important;
+}
+
+html.mode-invert {
+  filter: invert(95%) hue-rotate(180deg) !important;
+  background-color: #000 !important;
+}
+html.mode-invert img, html.mode-invert video {
+  filter: invert(100%) hue-rotate(180deg) !important;
+}
+
+html.mode-high-contrast {
+  filter: contrast(140%) !important;
+}
+html.mode-high-contrast body {
+  background-color: #000000 !important;
+  color: #ffffff !important;
+}
+html.mode-high-contrast .card, 
+html.mode-high-contrast button, 
+html.mode-high-contrast input, 
+html.mode-high-contrast select, 
+html.mode-high-contrast textarea {
+  border-color: #f59e0b !important;
+}

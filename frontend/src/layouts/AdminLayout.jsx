@@ -5,22 +5,30 @@ import {
   LayoutDashboard, FileText, Users, BookOpen,
   Megaphone, LogOut, Menu, X, ChevronRight,
   GraduationCap, Shield, Calendar, BookOpenCheck,
-  Settings, Bell, Search, User
+  Settings, Bell, Search, User, MessageSquare
 } from 'lucide-react';
 
 const publicLinks = [
   { label: "Boshqaruv", to: "/admin", icon: LayoutDashboard, end: true },
   { label: "Arizalar", to: "/admin/applications", icon: FileText },
+  { label: "Murojaatlar (Aloqa)", to: "/admin/inquiries", icon: MessageSquare },
   { label: "E'lonlar", to: "/admin/announcements", icon: Megaphone },
   { label: "Yo'nalishlar", to: "/admin/programs", icon: BookOpen },
 ];
 
 const portalLinks = [
-  { label: "Talabalar", to: "/admin/students", icon: Users },
+  { label: "Rahbariyat", to: "/admin/leaders", icon: Shield },
   { label: "O'qituvchilar", to: "/admin/teachers", icon: GraduationCap },
+  { label: "Talabalar", to: "/admin/students", icon: Users },
+  { label: "Guruhlar", to: "/admin/groups", icon: Users },
+  { label: "Biriktirmalar", to: "/admin/teacher-assignments", icon: BookOpenCheck },
   { label: "Fanlar", to: "/admin/subjects", icon: BookOpenCheck },
   { label: "Dars jadvali", to: "/admin/schedule", icon: Calendar },
+  { label: "Dars yozuvlari", to: "/admin/lessons", icon: BookOpenCheck },
+  { label: "Davomat hisoboti", to: "/admin/attendance-reports", icon: Calendar },
+  { label: "Bildirishnomalar", to: "/admin/notifications", icon: Bell },
 ];
+
 
 export default function AdminLayout() {
   const [sidebarOpen, setSidebarOpen] = useState(false);

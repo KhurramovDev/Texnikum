@@ -3,11 +3,13 @@ import { AuthProvider } from './context/AuthContext';
 import { ThemeProvider } from './context/ThemeContext';
 import ProtectedRoute from './components/ProtectedRoute';
 import AdminRoute from './components/AdminRoute';
+import TeacherRoute from './components/TeacherRoute';
 
 // Layouts
 import PublicLayout from './layouts/PublicLayout';
 import PortalLayout from './layouts/PortalLayout';
 import AdminLayout from './layouts/AdminLayout';
+import TeacherLayout from './layouts/TeacherLayout';
 
 // Public Pages
 import HomePage from './pages/public/HomePage';
@@ -27,6 +29,13 @@ import SubjectsPage from './pages/portal/SubjectsPage';
 import AnnouncementsPage from './pages/portal/AnnouncementsPage';
 import ProfilePage from './pages/portal/ProfilePage';
 
+// Teacher Panel Pages
+import TeacherDashboardPage from './pages/portal/TeacherDashboardPage';
+import TeacherAttendancePage from './pages/portal/TeacherAttendancePage';
+import TeacherAttendanceHistoryPage from './pages/portal/TeacherAttendanceHistoryPage';
+import TeacherSchedulePage from './pages/portal/TeacherSchedulePage';
+import TeacherProfilePage from './pages/portal/TeacherProfilePage';
+
 // Admin Pages
 import AdminDashboardPage from './pages/portal/AdminDashboardPage';
 import AdminApplicationsPage from './pages/portal/AdminApplicationsPage';
@@ -36,6 +45,14 @@ import AdminProgramsPage from './pages/portal/AdminProgramsPage';
 import AdminSubjectsPage from './pages/portal/AdminSubjectsPage';
 import AdminSchedulePage from './pages/portal/AdminSchedulePage';
 import AdminTeachersPage from './pages/portal/AdminTeachersPage';
+import AdminGroupsPage from './pages/portal/AdminGroupsPage';
+import AdminTeacherAssignmentsPage from './pages/portal/AdminTeacherAssignmentsPage';
+import AdminLessonsPage from './pages/portal/AdminLessonsPage';
+import AdminAttendanceReportsPage from './pages/portal/AdminAttendanceReportsPage';
+import AdminLeadersPage from './pages/portal/AdminLeadersPage';
+import NotificationsPage from './pages/portal/NotificationsPage';
+import AdminNotificationsPage from './pages/admin/AdminNotificationsPage';
+import AdminInquiriesPage from './pages/admin/AdminInquiriesPage';
 
 export default function App() {
   return (
@@ -72,7 +89,26 @@ export default function App() {
             <Route path="schedule" element={<SchedulePage />} />
             <Route path="subjects" element={<SubjectsPage />} />
             <Route path="announcements" element={<AnnouncementsPage />} />
+            <Route path="notifications" element={<NotificationsPage />} />
             <Route path="profile" element={<ProfilePage />} />
+          </Route>
+
+          {/* Protected Teacher Panel Routes */}
+          <Route
+            path="/teacher"
+            element={
+              <TeacherRoute>
+                <TeacherLayout />
+              </TeacherRoute>
+            }
+          >
+            <Route index element={<Navigate to="/teacher/dashboard" replace />} />
+            <Route path="dashboard" element={<TeacherDashboardPage />} />
+            <Route path="attendance" element={<TeacherAttendancePage />} />
+            <Route path="attendance/history" element={<TeacherAttendanceHistoryPage />} />
+            <Route path="schedule" element={<TeacherSchedulePage />} />
+            <Route path="notifications" element={<NotificationsPage />} />
+            <Route path="profile" element={<TeacherProfilePage />} />
           </Route>
 
           {/* Admin Routes — completely separate layout */}
@@ -86,12 +122,19 @@ export default function App() {
           >
             <Route index element={<AdminDashboardPage />} />
             <Route path="applications" element={<AdminApplicationsPage />} />
+            <Route path="inquiries" element={<AdminInquiriesPage />} />
             <Route path="students" element={<AdminStudentsPage />} />
             <Route path="announcements" element={<AdminAnnouncementsPage />} />
             <Route path="programs" element={<AdminProgramsPage />} />
             <Route path="subjects" element={<AdminSubjectsPage />} />
             <Route path="schedule" element={<AdminSchedulePage />} />
+            <Route path="leaders" element={<AdminLeadersPage />} />
             <Route path="teachers" element={<AdminTeachersPage />} />
+            <Route path="groups" element={<AdminGroupsPage />} />
+            <Route path="teacher-assignments" element={<AdminTeacherAssignmentsPage />} />
+            <Route path="lessons" element={<AdminLessonsPage />} />
+            <Route path="attendance-reports" element={<AdminAttendanceReportsPage />} />
+            <Route path="notifications" element={<AdminNotificationsPage />} />
           </Route>
 
           {/* Fallback */}

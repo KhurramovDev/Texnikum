@@ -247,9 +247,14 @@ export default function NewsPage() {
             <h2 className="text-3xl font-extrabold mb-4">{tr.stayInfo}</h2>
             <p className="text-white/90">{tr.stayInfoDesc}</p>
           </div>
-          <div className="relative z-10 flex gap-4">
-            <a href="https://t.me/shurchi3texnikum" target="_blank" rel="noreferrer" className="bg-primary-900 text-white px-8 py-4 rounded-2xl font-bold shadow-xl flex items-center gap-2 hover:bg-primary-800 transition-all active:scale-95">
+          <div className="relative z-10 flex flex-wrap gap-3 justify-center md:justify-start">
+            <a href="https://t.me/shurchi3sontexnikumi" target="_blank" rel="noreferrer" className="bg-primary-900 text-white px-6 py-4 rounded-2xl font-bold shadow-xl flex items-center gap-2 hover:bg-primary-800 transition-all active:scale-95">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.373 0 0 5.373 0 12s5.373 12 12 12 12-5.373 12-12S18.627 0 12 0zm5.562 8.248-1.97 9.289c-.145.658-.537.818-1.084.508l-3-2.21-1.447 1.394c-.16.16-.295.295-.605.295l.213-3.053 5.56-5.023c.242-.213-.054-.333-.373-.12l-6.871 4.326-2.962-.924c-.643-.204-.657-.643.136-.953l11.57-4.461c.537-.194 1.006.131.833.932z"/></svg>
               {tr.telegramBtn}
+            </a>
+            <a href="https://t.me/texnikum_kutubxonachilarimiz" target="_blank" rel="noreferrer" className="bg-white/20 hover:bg-white/30 text-white px-6 py-4 rounded-2xl font-bold shadow-xl flex items-center gap-2 transition-all active:scale-95 border border-white/30">
+              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+              Elektron kutubxona
             </a>
           </div>
         </div>
@@ -278,14 +283,18 @@ export default function NewsPage() {
               const urls = selected.imageUrl ? selected.imageUrl.split(',').map(url => url.trim()).filter(Boolean) : [];
               if (urls.length > 1) {
                 return (
-                  <div className="h-72 overflow-hidden rounded-t-[2.5rem]">
+                  <div className="max-h-[480px] bg-slate-900/5 dark:bg-slate-950 flex items-center justify-center overflow-hidden rounded-t-[2.5rem]">
                     <Carousel images={urls} />
                   </div>
                 );
               } else if (urls.length === 1) {
                 return (
-                  <div className="h-72 overflow-hidden rounded-t-[2.5rem]">
-                    <img src={urls[0]} alt={selected.title} className="w-full h-full object-cover" />
+                  <div className="max-h-[500px] bg-slate-900/5 dark:bg-slate-950 flex items-center justify-center overflow-hidden rounded-t-[2.5rem] p-2">
+                    <img
+                      src={urls[0]}
+                      alt={selected.title}
+                      className="max-h-[460px] w-full object-contain rounded-2xl shadow-sm"
+                    />
                   </div>
                 );
               }

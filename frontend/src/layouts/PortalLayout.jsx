@@ -13,6 +13,7 @@ const menuItems = [
   { label: 'Fanlar', to: '/portal/subjects', icon: BookOpen },
   { label: 'Baholar', to: '/portal/grades', icon: BarChart3 },
   { label: 'E\'lonlar', to: '/portal/announcements', icon: Bell },
+  { label: 'Bildirishnomalar', to: '/portal/notifications', icon: Bell },
   { label: 'Profil', to: '/portal/profile', icon: User },
 ];
 

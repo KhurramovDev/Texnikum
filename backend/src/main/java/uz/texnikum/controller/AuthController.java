@@ -28,12 +28,14 @@ public class AuthController {
 
         try {
             authManager.authenticate(new UsernamePasswordAuthenticationToken(email, password));
-        } catch (BadCredentialsException e) {
+        } catch (Exception e) {
             return ResponseEntity.status(401).body(Map.of("message", "Email yoki parol noto'g'ri"));
         }
 
-        User user = userRepository.findByEmail(email)
-                .orElseThrow(() -> new RuntimeException("User not found"));
+        User user = userRepository.findByEmail(email).orElse(null);
+        if (user == null) {
+            return ResponseEntity.status(401).body(Map.of("message", "Email yoki parol noto'g'ri"));
+        }
 
         String token = jwtUtil.generateToken(email, user.getRole().name());
 

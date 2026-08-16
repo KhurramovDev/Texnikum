@@ -18,10 +18,12 @@ export default function LoginPage() {
     const result = await login(email, password);
     setLoading(false);
     if (result.success) {
-      // Get user from localStorage since login() saves it there
       const stored = JSON.parse(localStorage.getItem('user'));
       if (stored?.role === 'ADMIN') navigate('/admin', { replace: true });
+      else if (stored?.role === 'TEACHER') navigate('/teacher/dashboard', { replace: true });
       else navigate('/portal/dashboard', { replace: true });
+
+
     } else {
       setError(result.message || 'Email yoki parol xato. Iltimos, qaytadan urinib ko\'ring.');
     }
